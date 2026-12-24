@@ -16,29 +16,41 @@ const FIRESTORE_EMULATOR_PORT = 8180;
 
 const app = initializeApp(environment.firebase);
 
-// Dùng trong service: private auth = inject(FIREBASE_AUTH)
-export const FIREBASE_AUTH = new InjectionToken<Auth>('FIREBASE_AUTH', {
-  providedIn: 'root',
-  factory: () => {
-    const auth = getAuth(app);
+// Auth và Firestore chỉ khởi tạo một lần, các lần inject sau dùng lại
+let auth: Auth | undefined;
+let db: Firestore | undefined;
+
+function getAppAuth(): Auth {
+  if (!auth) {
+    auth = getAuth(app);
     if (environment.useEmulators) {
       connectAuthEmulator(auth, `http://${EMULATOR_HOST}:${AUTH_EMULATOR_PORT}`, {
         disableWarnings: true,
       });
     }
-    return auth;
-  },
-});
+  }
+  return auth;
+}
 
-// Dùng trong service: private db = inject(FIRESTORE)
 // SRS 5.2: mặc định dùng cache trong bộ nhớ
-export const FIRESTORE = new InjectionToken<Firestore>('FIRESTORE', {
-  providedIn: 'root',
-  factory: () => {
-    const db = initializeFirestore(app, { localCache: memoryLocalCache() });
+function getAppFirestore(): Firestore {
+  if (!db) {
+    db = initializeFirestore(app, { localCache: memoryLocalCache() });
     if (environment.useEmulators) {
       connectFirestoreEmulator(db, EMULATOR_HOST, FIRESTORE_EMULATOR_PORT);
     }
-    return db;
-  },
+  }
+  return db;
+}
+
+// Dùng trong service: private auth = inject(FIREBASE_AUTH)
+export const FIREBASE_AUTH = new InjectionToken<Auth>('FIREBASE_AUTH', {
+  providedIn: 'root',
+  factory: getAppAuth,
+});
+
+// Dùng trong service: private db = inject(FIRESTORE)
+export const FIRESTORE = new InjectionToken<Firestore>('FIRESTORE', {
+  providedIn: 'root',
+  factory: getAppFirestore,
 });
