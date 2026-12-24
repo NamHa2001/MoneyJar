@@ -1,0 +1,47 @@
+// Thông báo và nhãn cố định, chép nguyên văn SRS A.8 (mức Phải có).
+// Giao diện lấy chữ từ đây, không gõ trực tiếp vào HTML hay service.
+// Cần thêm hoặc sửa chuỗi thì báo Nam, sửa cùng lúc với SRS.
+export const MESSAGES = {
+  // Mạng (SRS 2.2)
+  networkRequired: 'Cần kết nối mạng để thực hiện',
+  networkRequiredToOpen: 'Cần kết nối mạng để mở ứng dụng trên thiết bị này',
+
+  // Đăng nhập, đăng ký (SRS 5.3)
+  registerFailed: 'Không thể đăng ký. Hãy thử đăng nhập hoặc dùng Quên mật khẩu',
+  passwordResetSent: 'Nếu email này đã đăng ký, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu',
+  rememberMeLabel: 'Ghi nhớ đăng nhập',
+  forgotPasswordLabel: 'Quên mật khẩu',
+
+  // Quản lý hũ (SRS 7.1, 4, 8.1)
+  planChangedElsewhere:
+    'Kế hoạch hũ vừa được thay đổi trên thiết bị khác. Hãy tải lại trước khi lưu.',
+  moveBalanceFirst: 'Hãy chuyển hết số dư sang hũ khác trước.',
+  jarWillBeDeleted: 'Hũ sẽ bị xóa vĩnh viễn',
+  jarWillBeHidden: 'Hũ đã có lịch sử nên sẽ được ẩn, bạn có thể bật lại trong mục Hũ đã ẩn',
+  needOneActiveJar: 'Cần ít nhất một hũ hoạt động. Hãy tạo hoặc bật lại hũ khác trước.',
+  noTemplates: 'Chưa có mẫu, bạn có thể tự tạo hũ',
+  jarsUsed: (count: number) => `Đã dùng ${count}/50 hũ`,
+
+  // Chi tiêu và mượn hũ (SRS 7.3)
+  noSingleJarEnough: 'Không có hũ nào đủ tiền một mình',
+
+  // Xóa giao dịch (SRS 7.5)
+  jarHidden: (jarName: string) => `Hũ ${jarName} đang ẩn, hãy bật lại hũ trước`,
+
+  // Ghi dữ liệu (SRS 7.4.1, A.1)
+  saveFailed: 'Không thể lưu, vui lòng thử lại',
+
+  // Cảnh báo và dự báo (SRS 7.6)
+  notEnoughDataToForecast: 'Chưa đủ dữ liệu để dự báo',
+  moreThanOneYear: 'hơn 1 năm',
+  warningLabels: {
+    empty: 'Hết tiền',
+    critical: 'Sắp hết',
+    low: 'Còn ít',
+    ok: 'Ổn định',
+  },
+
+  // Lịch sử và thống kê (SRS 7.7)
+  loadMoreToSearch: 'Tải thêm để tìm tiếp',
+  hiddenJarLabel: 'đã ẩn',
+} as const;
