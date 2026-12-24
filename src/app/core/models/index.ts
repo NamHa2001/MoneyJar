@@ -6,3 +6,4 @@ export * from './transfer';
 export * from './month';
 export * from './jar-template';
 export * from './limits';
+export * from './jar-icons';
