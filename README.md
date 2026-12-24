@@ -84,7 +84,7 @@ private db = inject(FIRESTORE);
 
 ## Quy ước làm việc
 
-- Nhánh `main` luôn build được. Mỗi gói việc làm trên nhánh `wpXX-ten-ngan`, ví dụ `wp05-thu-nhap`, và merge vào `main` qua Pull Request.
+- Nhánh `main` luôn build được. Mỗi người code trên một nhánh riêng đặt theo tên, chữ thường, không dấu: `cuong`, `duy`, `nam`. Code vào `main` qua Pull Request, khi merge chọn "Create a merge commit".
 - Mỗi sáng và trước khi mở Pull Request, cập nhật `main` mới nhất vào nhánh của mình rồi chạy lại ứng dụng.
 - Commit message tiếng Việt theo mẫu `<Module>: <việc đã làm>`, ví dụ `Thu nhập: phân bổ khoản thu theo tỷ lệ`.
 - Các file dùng chung (`app.routes.ts`, `app.config.ts`, `package.json`, `package-lock.json`, `core/models`, `core/messages.ts`) chỉ Manager sửa. Cần thay đổi thì báo Manager.
