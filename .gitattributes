@@ -1,0 +1,11 @@
+# Lưu và lấy mọi file văn bản với xuống dòng LF, khớp mặc định của Prettier
+* text=auto eol=lf
+
+# File nhị phân, không chuyển đổi
+*.ico binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.woff binary
+*.woff2 binary
