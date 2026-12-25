@@ -4,9 +4,8 @@ import { MoneyInput } from './money-input';
 describe('MoneyInput', () => {
   function type(text: string) {
     const component = TestBed.createComponent(MoneyInput).componentInstance;
-    const field = { value: text };
-    component.onInput({ target: field } as unknown as Event);
-    return { shown: field.value, amount: component.value() };
+    const shown = component.onInput(text);
+    return { shown, amount: component.value() };
   }
 
   it('bỏ chữ cái và thêm dấu chấm hàng nghìn', () => {

@@ -1,19 +1,19 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, model, output } from '@angular/core';
 import { IonButton, IonModal } from '@ionic/angular';
 
 @Component({
   selector: 'app-confirm-sheet',
   imports: [IonButton, IonModal],
   template: `
-    <ion-modal [isOpen]="isOpen()" (didDismiss)="onDismiss($event)">
+    <ion-modal [isOpen]="isOpen()" (willPresent)="onPresent()" (didDismiss)="onDismiss($event)">
       <ng-template>
         <div class="sheet ion-padding">
           <h2>{{ heading() }}</h2>
           <p>{{ message() }}</p>
-          <ion-button expand="block" [color]="confirmColor()" (click)="confirmed.emit()">
+          <ion-button expand="block" [color]="confirmColor()" (click)="confirm()">
             {{ confirmText() }}
           </ion-button>
-          <ion-button expand="block" color="light" (click)="cancelled.emit()">
+          <ion-button expand="block" color="light" (click)="cancel()">
             {{ cancelText() }}
           </ion-button>
         </div>
@@ -37,7 +37,7 @@ import { IonButton, IonModal } from '@ionic/angular';
   `,
 })
 export class ConfirmSheet {
-  readonly isOpen = input(false);
+  readonly isOpen = model(false);
   readonly heading = input.required<string>();
   readonly message = input('');
   readonly confirmText = input.required<string>();
@@ -46,8 +46,29 @@ export class ConfirmSheet {
   readonly confirmed = output<void>();
   readonly cancelled = output<void>();
 
+  // Chặn bấm đúp: mỗi lần mở chỉ xác nhận được một lần
+  private hasConfirmed = false;
+
+  onPresent(): void {
+    this.hasConfirmed = false;
+  }
+
+  confirm(): void {
+    if (this.hasConfirmed) {
+      return;
+    }
+    this.hasConfirmed = true;
+    this.confirmed.emit();
+  }
+
+  cancel(): void {
+    this.isOpen.set(false);
+    this.cancelled.emit();
+  }
+
   // Bấm ra ngoài hoặc nhấn Esc cũng tính là hủy
   onDismiss(event: CustomEvent<{ role?: string }>): void {
+    this.isOpen.set(false);
     if (event.detail.role === 'backdrop') {
       this.cancelled.emit();
     }

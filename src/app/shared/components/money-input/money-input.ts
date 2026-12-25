@@ -10,12 +10,13 @@ const format = (value: number | null) => (value === null ? '' : formatter.format
   imports: [IonInput],
   template: `
     <ion-input
+      #field
       fill="outline"
       labelPlacement="stacked"
       inputmode="numeric"
       [label]="label()"
       [value]="display()"
-      (ionInput)="onInput($event)"
+      (ionInput)="field.value = onInput($event.detail.value)"
     ></ion-input>
   `,
 })
@@ -24,11 +25,11 @@ export class MoneyInput {
   readonly value = model<number | null>(null);
   readonly display = computed(() => format(this.value()));
 
-  onInput(event: Event): void {
-    const field = event.target as unknown as { value: string };
-    const digits = field.value.replace(/\D/g, '').slice(0, String(MAX_AMOUNT).length);
+  // Trả về chuỗi đã định dạng để ghi lại vào ô nhập
+  onInput(raw: string | null | undefined): string {
+    const digits = (raw ?? '').replace(/\D/g, '').slice(0, String(MAX_AMOUNT).length);
     const amount = digits ? Number(digits) : null;
     this.value.set(amount);
-    field.value = format(amount);
+    return format(amount);
   }
 }
