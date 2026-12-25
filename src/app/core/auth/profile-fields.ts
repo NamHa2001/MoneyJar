@@ -28,8 +28,3 @@ export function buildDisplayName(name: string | null | undefined, email: string)
   const chosen = name?.trim() || email.split('@')[0];
   return chosen.slice(0, DISPLAY_NAME_MAX_LENGTH).trim();
 }
-
-// Tháng hiện tại dạng YYYY-MM theo giờ Việt Nam
-export function vietnamMonthKey(now: Date): string {
-  return new Date(now.getTime() + 7 * 60 * 60 * 1000).toISOString().slice(0, 7);
-}

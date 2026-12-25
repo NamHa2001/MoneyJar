@@ -1,0 +1,77 @@
+import { Injectable, inject } from '@angular/core';
+import {
+  GoogleAuthProvider,
+  User,
+  browserLocalPersistence,
+  browserSessionPersistence,
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  setPersistence,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  updateProfile,
+} from 'firebase/auth';
+import { runTransaction } from 'firebase/firestore';
+import { FIREBASE_AUTH, FIRESTORE } from '../firebase/firebase';
+import { userDoc } from '../firebase/paths';
+import { buildNewProfile } from './new-profile';
+
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private readonly auth = inject(FIREBASE_AUTH);
+  private readonly db = inject(FIRESTORE);
+
+  async register(name: string, email: string, password: string, remember: boolean): Promise<void> {
+    await this.applyRemember(remember);
+    const { user } = await createUserWithEmailAndPassword(this.auth, email, password);
+    // Lưu tên vào Auth để lần thử tạo hồ sơ lại vẫn còn tên
+    await updateProfile(user, { displayName: name.trim() });
+    await this.ensureProfile(user);
+  }
+
+  async login(email: string, password: string, remember: boolean): Promise<void> {
+    await this.applyRemember(remember);
+    const { user } = await signInWithEmailAndPassword(this.auth, email, password);
+    await this.ensureProfile(user);
+  }
+
+  async loginWithGoogle(remember: boolean): Promise<void> {
+    // Không await giữa hai lệnh, để trình duyệt không chặn popup
+    const saved = this.applyRemember(remember);
+    const popup = signInWithPopup(this.auth, new GoogleAuthProvider());
+    const [, { user }] = await Promise.all([saved, popup]);
+    await this.ensureProfile(user);
+  }
+
+  async resetPassword(email: string): Promise<void> {
+    try {
+      await sendPasswordResetEmail(this.auth, email);
+    } catch (error) {
+      // SRS 5.3: không để lộ email nào đã đăng ký
+      if ((error as { code?: string }).code !== 'auth/user-not-found') {
+        throw error;
+      }
+    }
+  }
+
+  logout(): Promise<void> {
+    return signOut(this.auth);
+  }
+
+  // Chỉ tạo hồ sơ còn thiếu, không ghi đè hồ sơ đã có
+  async ensureProfile(user: User): Promise<void> {
+    const ref = userDoc(this.db, user.uid);
+    await runTransaction(this.db, async (transaction) => {
+      const snapshot = await transaction.get(ref);
+      if (!snapshot.exists()) {
+        transaction.set(ref, buildNewProfile(user.displayName, user.email ?? '', new Date()));
+      }
+    });
+  }
+
+  private applyRemember(remember: boolean): Promise<void> {
+    const persistence = remember ? browserLocalPersistence : browserSessionPersistence;
+    return setPersistence(this.auth, persistence);
+  }
+}
