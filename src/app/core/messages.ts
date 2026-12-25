@@ -12,7 +12,7 @@ export const MESSAGES = {
   rememberMeLabel: 'Ghi nhớ đăng nhập',
   forgotPasswordLabel: 'Quên mật khẩu',
 
-  // Đăng nhập, đăng ký: nhóm tự đặt, ngoài SRS A.8 (theo SRS 5.3, FR-01, FR-02)
+  // Đăng nhập, đăng ký (SRS 5.3, 11.1)
   loginFailed: 'Email hoặc mật khẩu không đúng',
   useEmailPassword: 'Email này đã có tài khoản. Hãy đăng nhập bằng email và mật khẩu',
   popupBlocked:
