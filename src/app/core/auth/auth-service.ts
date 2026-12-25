@@ -15,6 +15,7 @@ import {
 import { runTransaction } from 'firebase/firestore';
 import { FIREBASE_AUTH, FIRESTORE } from '../firebase/firebase';
 import { userDoc } from '../firebase/paths';
+import { isValidDisplayName } from './display-name';
 import { buildNewProfile } from './new-profile';
 
 @Injectable({ providedIn: 'root' })
@@ -23,6 +24,12 @@ export class AuthService {
   private readonly db = inject(FIRESTORE);
 
   async register(name: string, email: string, password: string, remember: boolean): Promise<void> {
+    // Kiểm tra trước khi tạo tài khoản Auth
+    if (!isValidDisplayName(name)) {
+      throw Object.assign(new Error('invalid display name'), {
+        code: 'moneyjar/invalid-display-name',
+      });
+    }
     await this.applyRemember(remember);
     const { user } = await createUserWithEmailAndPassword(this.auth, email, password);
     // Lưu tên vào Auth để lần thử tạo hồ sơ lại vẫn còn tên
@@ -60,6 +67,7 @@ export class AuthService {
   }
 
   // Chỉ tạo hồ sơ còn thiếu, không ghi đè hồ sơ đã có
+  // TODO: chuyển sang runWrite khi WP-02 xong
   async ensureProfile(user: User): Promise<void> {
     const ref = userDoc(this.db, user.uid);
     await runTransaction(this.db, async (transaction) => {

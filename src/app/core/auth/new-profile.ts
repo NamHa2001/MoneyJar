@@ -1,4 +1,4 @@
-import { Timestamp, serverTimestamp } from 'firebase/firestore';
+import { WithFieldValue, serverTimestamp } from 'firebase/firestore';
 import { UserProfile } from '../models';
 import { vietnamMonthKey } from '../time/month-key';
 import { buildDisplayName, buildSearchKeys } from './profile-fields';
@@ -8,11 +8,9 @@ export function buildNewProfile(
   name: string | null | undefined,
   email: string,
   now: Date,
-): UserProfile {
+): WithFieldValue<UserProfile> {
   const displayName = buildDisplayName(name, email);
   const monthKey = vietnamMonthKey(now);
-  // Máy chủ điền giờ thật khi ghi
-  const serverTime = serverTimestamp() as unknown as Timestamp;
 
   return {
     displayName,
@@ -21,8 +19,8 @@ export function buildNewProfile(
     emailLower: email.toLowerCase(),
     searchKeys: buildSearchKeys(displayName, email),
     role: 'user',
-    createdAt: serverTime,
-    updatedAt: serverTime,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
     registrationMonthKey: monthKey,
     currentMonthKey: monthKey,
     jarIds: [],
