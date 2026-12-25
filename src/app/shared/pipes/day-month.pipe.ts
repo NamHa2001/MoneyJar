@@ -10,7 +10,10 @@ const formatter = new Intl.DateTimeFormat('en-GB', {
 
 @Pipe({ name: 'dayMonth' })
 export class DayMonthPipe implements PipeTransform {
-  transform(value: Timestamp | null | undefined): string {
-    return value ? formatter.format(value.toDate()) : '';
+  transform(value: Timestamp | Date | null | undefined): string {
+    if (!value) {
+      return '';
+    }
+    return formatter.format(value instanceof Date ? value : value.toDate());
   }
 }
