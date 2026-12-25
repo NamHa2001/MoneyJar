@@ -4,4 +4,23 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content></ion-content>
+<ion-content class="ion-padding">
+  @if (notice()) {
+    <app-notice-box [heading]="notice()" />
+  }
+
+  @if (jars(); as list) {
+    <p>Tổng số dư</p>
+    <h1>{{ total() | vnd }}</h1>
+
+    <ion-button routerLink="/expense">Ghi chi</ion-button>
+    <ion-button routerLink="/income" fill="outline">Ghi thu</ion-button>
+
+    @for (jar of list; track jar.id) {
+      <app-jar-card [jar]="jar" (menu)="router.navigateByUrl('/jars')" />
+      <app-warning-label [status]="status(jar.balance, jar.availableBudget)" />
+    } @empty {
+      <ion-button expand="block" routerLink="/jars">Tạo hũ</ion-button>
+    }
+  }
+</ion-content>
