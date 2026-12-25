@@ -1,8 +1,26 @@
 import { MESSAGES } from '../messages';
 
+const NETWORK_CODES = ['auth/network-request-failed', 'unavailable', 'deadline-exceeded'];
+
+const errorCode = (error: unknown) => (error as { code?: string } | null)?.code ?? '';
+
+// Lỗi mạng giữ nguyên, lỗi khác khi tạo hồ sơ thì gắn mã riêng
+export function toProfileError(error: unknown): unknown {
+  if (NETWORK_CODES.includes(errorCode(error))) {
+    return error;
+  }
+  return Object.assign(new Error('profile create failed', { cause: error }), {
+    code: 'moneyjar/profile-create-failed',
+  });
+}
+
 // Đổi mã lỗi Firebase sang câu tiếng Việt. Trả null nghĩa là không cần báo gì.
 export function authErrorMessage(error: unknown, installedApp = false): string | null {
-  const code = (error as { code?: string } | null)?.code ?? '';
+  const code = errorCode(error);
+
+  if (NETWORK_CODES.includes(code)) {
+    return MESSAGES.networkRequired;
+  }
 
   switch (code) {
     case 'auth/popup-closed-by-user':
@@ -26,14 +44,9 @@ export function authErrorMessage(error: unknown, installedApp = false): string |
       return MESSAGES.shortPassword;
     case 'moneyjar/invalid-display-name':
       return MESSAGES.invalidDisplayName;
-    case 'auth/network-request-failed':
-    case 'unavailable':
-      return MESSAGES.networkRequired;
+    case 'moneyjar/profile-create-failed':
+      return MESSAGES.profileCreateFailed;
+    default:
+      return MESSAGES.authFailed;
   }
-
-  // Mã Firestore không có dấu "/", trong đăng nhập chỉ xảy ra khi tạo hồ sơ
-  if (code && !code.includes('/')) {
-    return MESSAGES.profileCreateFailed;
-  }
-  return MESSAGES.authFailed;
 }
