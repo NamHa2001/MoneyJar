@@ -12,6 +12,20 @@ export const MESSAGES = {
   rememberMeLabel: 'Ghi nhớ đăng nhập',
   forgotPasswordLabel: 'Quên mật khẩu',
 
+  // Đăng nhập, đăng ký: nhóm tự đặt, ngoài SRS A.8 (theo SRS 5.3, FR-01, FR-02)
+  loginFailed: 'Email hoặc mật khẩu không đúng',
+  useEmailPassword: 'Email này đã có tài khoản. Hãy đăng nhập bằng email và mật khẩu',
+  popupBlocked:
+    'Trình duyệt đã chặn cửa sổ đăng nhập Google. Hãy cho phép cửa sổ bật lên rồi thử lại',
+  googleOpenInBrowser:
+    'Không mở được đăng nhập Google trong ứng dụng đã cài. Hãy mở bản web trong Safari hoặc Chrome để đăng nhập',
+  authFailed: 'Không thể đăng nhập, vui lòng thử lại',
+  profileCreateFailed: 'Không thể tạo hồ sơ, vui lòng thử lại',
+  invalidDisplayName: 'Họ và tên phải từ 1 đến 60 ký tự',
+  invalidEmail: 'Email không đúng định dạng',
+  shortPassword: 'Mật khẩu phải có ít nhất 6 ký tự',
+  passwordMismatch: 'Mật khẩu xác nhận không khớp',
+
   // Quản lý hũ (SRS 7.1, 4, 8.1)
   planChangedElsewhere:
     'Kế hoạch hũ vừa được thay đổi trên thiết bị khác. Hãy tải lại trước khi lưu.',
