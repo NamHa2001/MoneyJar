@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 
 @Component({
-  selector: 'app-warning-label',
+  selector: 'app-notice-box',
   template: `
     <strong>{{ heading() }}</strong>
     @if (detail()) {
@@ -22,7 +22,7 @@ import { Component, input } from '@angular/core';
     }
   `,
 })
-export class WarningLabel {
+export class NoticeBox {
   readonly heading = input.required<string>();
   readonly detail = input('');
 }
