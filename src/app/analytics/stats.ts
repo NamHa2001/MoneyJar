@@ -1,6 +1,7 @@
 // Số liệu trang Thống kê của một tháng (SRS 7.6, 7.7). Hàm thuần.
 import { Forecast, forecastJar, maxSpendPerDay } from '../core/logic/forecast';
 import { Expense, Income, Jar, MonthSnapshot, Transfer } from '../core/models';
+import { vietnamDayKey } from '../core/time/date';
 import { sortJars } from '../jars/jar-plan';
 
 export interface JarStat {
@@ -75,6 +76,32 @@ export function closedMonthStats(data: MonthData, snapshot: MonthSnapshot): JarS
 function addMonth(monthKey: string): string {
   const [year, month] = monthKey.split('-').map(Number);
   return new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 7);
+}
+
+export interface WeekStat {
+  // Ngày đầu của tuần trong tháng đang xem, dạng dd/MM
+  label: string;
+  amount: number;
+}
+
+// SRS 7.6: tuần bắt đầu thứ Hai, chỉ cộng những ngày nằm trong tháng đang xem
+export function weeklyTotals(expenses: Expense[], monthKey: string): WeekStat[] {
+  const [year, month] = monthKey.split('-').map(Number);
+  const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  // Thứ Hai = 0
+  const offset = (new Date(Date.UTC(year, month - 1, 1)).getUTCDay() + 6) % 7;
+  const weekOf = (day: number) => Math.floor((day - 1 + offset) / 7);
+
+  const weeks = Array.from({ length: weekOf(days) + 1 }, (_, i) => {
+    const first = Math.max(1, i * 7 - offset + 1);
+    const label = `${String(first).padStart(2, '0')}/${String(month).padStart(2, '0')}`;
+    return { label, amount: 0 };
+  });
+  for (const expense of expenses) {
+    const day = Number(vietnamDayKey(expense.date.toDate()).slice(8));
+    weeks[weekOf(day)].amount += expense.amount;
+  }
+  return weeks;
 }
 
 // Các tháng từ lúc tạo hồ sơ đến hiện tại, mới nhất trước

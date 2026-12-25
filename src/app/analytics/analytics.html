@@ -18,6 +18,8 @@
 
     @if (current.jars.length) {
       <canvas #chart role="img" aria-label="Biểu đồ tổng chi theo hũ"></canvas>
+      <h2>Chi theo tuần</h2>
+      <canvas #weekChart role="img" aria-label="Biểu đồ chi theo tuần"></canvas>
       <ion-list>
         @for (jar of current.jars; track jar.id) {
           <ion-item>

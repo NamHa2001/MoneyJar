@@ -62,6 +62,8 @@ export class AnalyticsPage implements OnInit, OnDestroy {
 
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('chart');
   private chart?: Chart;
+  private readonly weekCanvas = viewChild<ElementRef<HTMLCanvasElement>>('weekChart');
+  private weekChart?: Chart;
 
   constructor() {
     effect(() => {
@@ -77,6 +79,20 @@ export class AnalyticsPage implements OnInit, OnDestroy {
         },
       });
     });
+
+    effect(() => {
+      const canvas = this.weekCanvas()?.nativeElement;
+      const weeks = this.stats()?.weeks ?? [];
+      this.weekChart?.destroy();
+      if (!canvas) return;
+      this.weekChart = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: weeks.map((w) => w.label),
+          datasets: [{ data: weeks.map((w) => w.amount), backgroundColor: '#2563EB' }],
+        },
+      });
+    });
   }
 
   ngOnInit(): Promise<void> {
@@ -85,6 +101,7 @@ export class AnalyticsPage implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.chart?.destroy();
+    this.weekChart?.destroy();
   }
 
   async load(month: string): Promise<void> {

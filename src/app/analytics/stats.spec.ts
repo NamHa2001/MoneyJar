@@ -1,7 +1,7 @@
 import { Timestamp } from 'firebase/firestore';
 import { Expense, Jar, MonthSnapshot } from '../core/models';
 import { vietnamStartOfDay } from '../core/time/date';
-import { closedMonthStats, currentMonthStats, monthOptions } from './stats';
+import { closedMonthStats, currentMonthStats, monthOptions, weeklyTotals } from './stats';
 
 const jar = (id: string, patch: Partial<Jar> = {}) => ({
   id,
@@ -47,6 +47,15 @@ describe('thống kê', () => {
     expect(stats).toEqual([
       { id: 'a', name: 'Tên cũ', color: '#F97316', spent: 240_000, hidden: false },
     ]);
+  });
+
+  it('tuần bắt đầu thứ Hai, chỉ tính ngày trong tháng', () => {
+    // 01/03/2027 là thứ Hai, 07/03 còn tuần đầu, 08/03 sang tuần hai
+    const on = (day: string) =>
+      ({ amount: 1, date: Timestamp.fromDate(vietnamStartOfDay(day)) }) as Expense;
+    const weeks = weeklyTotals([on('2027-03-07'), on('2027-03-08')], '2027-03');
+    expect(weeks.map((w) => w.amount)).toEqual([1, 1, 0, 0, 0]);
+    expect(weeklyTotals([], '2027-04').map((w) => w.label)[1]).toBe('05/04');
   });
 
   it('liệt kê tháng qua năm mới', () => {

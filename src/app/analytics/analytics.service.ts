@@ -5,12 +5,20 @@ import { expensesCol, incomesCol, monthDoc, transfersCol, userDoc } from '../cor
 import { vietnamMonthKey } from '../core/time/month-key';
 import { addDays, vietnamDayKey, vietnamStartOfDay } from '../core/time/date';
 import { JarService } from '../jars/jar.service';
-import { JarStat, closedMonthStats, currentMonthStats, monthOptions } from './stats';
+import {
+  JarStat,
+  WeekStat,
+  closedMonthStats,
+  currentMonthStats,
+  monthOptions,
+  weeklyTotals,
+} from './stats';
 
 export interface MonthStats {
   months: string[];
   jars: JarStat[];
   isCurrent: boolean;
+  weeks: WeekStat[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -33,6 +41,7 @@ export class AnalyticsService {
     ]);
     const data = { jars: plan.drafts, incomes, expenses, transfers };
     const months = monthOptions(profile.registrationMonthKey, current);
+    const weeks = weeklyTotals(expenses, monthKey);
 
     if (monthKey === current) {
       const from = vietnamStartOfDay(addDays(vietnamDayKey(now), -6));
@@ -41,6 +50,7 @@ export class AnalyticsService {
       );
       return {
         months,
+        weeks,
         jars: currentMonthStats(
           data,
           recent.docs.map((d) => d.data()),
@@ -52,6 +62,11 @@ export class AnalyticsService {
 
     // Tháng bỏ trống không có bản chốt: không có dữ liệu
     const snapshot = (await getDoc(monthDoc(this.db, uid, monthKey))).data();
-    return { months, jars: snapshot ? closedMonthStats(data, snapshot) : [], isCurrent: false };
+    return {
+      months,
+      weeks,
+      jars: snapshot ? closedMonthStats(data, snapshot) : [],
+      isCurrent: false,
+    };
   }
 }
