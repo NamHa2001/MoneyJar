@@ -4,4 +4,131 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content></ion-content>
+<ion-content class="ion-padding">
+  @if (!network.online()) {
+    <app-notice-box [heading]="messages.networkRequired" />
+  } @else if (notice()) {
+    <app-notice-box [heading]="notice()" />
+  }
+
+  @if (plan(); as current) {
+    <p>
+      {{ messages.jarsUsed(current.drafts.length) }} · Tổng tỷ lệ: <strong>{{ total() }}%</strong>
+    </p>
+
+    @for (jar of activeJars(); track jar.id) {
+      <app-jar-card [jar]="jar" (menu)="edit(jar)" />
+    }
+
+    <ion-button
+      expand="block"
+      fill="outline"
+      [disabled]="current.drafts.length >= maxTotal"
+      (click)="add()"
+    >
+      Thêm hũ
+    </ion-button>
+    <ion-button expand="block" [disabled]="!canSave() || !network.online()" (click)="save()">
+      Lưu kế hoạch
+    </ion-button>
+
+    @if (current.drafts.length === 0 && !dirty()) {
+      <h2>Chọn bộ hũ mẫu</h2>
+      @for (template of templates(); track $index) {
+        <ion-button
+          expand="block"
+          color="light"
+          [disabled]="busy() || !network.online()"
+          (click)="useTemplate(template)"
+        >
+          {{ template.name }}
+        </ion-button>
+      } @empty {
+        <p>{{ messages.noTemplates }}</p>
+      }
+    }
+
+    @if (hiddenJars().length) {
+      <h2>Hũ đã ẩn</h2>
+      @for (jar of hiddenJars(); track jar.id) {
+        <app-jar-card [jar]="jar" (menu)="edit(jar)" />
+        <ion-button fill="clear" (click)="restore(jar)">Bật lại</ion-button>
+      }
+    }
+  } @else if (!notice()) {
+    <ion-spinner aria-label="Đang tải" />
+  }
+
+  <ion-modal [isOpen]="!!editing()" (didDismiss)="confirmingRemove() || editing.set(null)">
+    <ng-template>
+      @if (editing(); as jar) {
+        <ion-content class="ion-padding">
+          <ion-input
+            label="Tên hũ"
+            labelPlacement="stacked"
+            fill="outline"
+            [maxlength]="nameMaxLength"
+            [value]="jar.name"
+            (ionInput)="change({ name: $event.detail.value ?? '' })"
+          />
+          <ion-input
+            label="Tỷ lệ (%)"
+            labelPlacement="stacked"
+            fill="outline"
+            type="number"
+            inputmode="numeric"
+            [value]="jar.allocationPercent || ''"
+            (ionInput)="change({ allocationPercent: +($event.detail.value ?? 0) })"
+          />
+
+          <div class="choices">
+            @for (color of colors; track color) {
+              <button
+                type="button"
+                class="choice"
+                [class.selected]="jar.color === color"
+                [style.background]="color"
+                [attr.aria-label]="'Màu ' + color"
+                (click)="change({ color })"
+              ></button>
+            }
+          </div>
+          <div class="choices">
+            @for (icon of icons; track icon) {
+              <button
+                type="button"
+                class="choice"
+                [class.selected]="jar.icon === icon"
+                [attr.aria-label]="icon"
+                (click)="change({ icon })"
+              >
+                <ion-icon [name]="icon" aria-hidden="true" />
+              </button>
+            }
+          </div>
+
+          <ion-button expand="block" [disabled]="!editingValid()" (click)="apply()">
+            Xong
+          </ion-button>
+          @if (!jar.isNew && jar.isActive) {
+            <ion-button expand="block" color="danger" fill="outline" (click)="askRemove()">
+              Xóa hũ
+            </ion-button>
+          }
+          <ion-button expand="block" color="light" (click)="editing.set(null)">Hủy</ion-button>
+        </ion-content>
+      }
+    </ng-template>
+  </ion-modal>
+
+  <app-confirm-sheet
+    heading="Xóa hũ"
+    [message]="editing()?.hasHistory ? messages.jarWillBeHidden : messages.jarWillBeDeleted"
+    confirmText="Đồng ý"
+    cancelText="Hủy"
+    confirmColor="danger"
+    [isOpen]="confirmingRemove()"
+    (confirmed)="remove()"
+    (cancelled)="confirmingRemove.set(false)"
+  />
+</ion-content>

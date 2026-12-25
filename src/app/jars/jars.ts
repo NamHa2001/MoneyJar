@@ -1,9 +1,246 @@
-import { Component } from '@angular/core';
-import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  IonButton,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonInput,
+  IonModal,
+  IonSpinner,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular';
+import { FIREBASE_AUTH } from '../core/firebase/firebase';
+import { registerJarIcons } from '../core/icons';
+import { MESSAGES } from '../core/messages';
+import { JAR_ICONS, JAR_NAME_MAX_LENGTH, JarTemplate, MAX_TOTAL_JARS } from '../core/models';
+import { NetworkStatus } from '../core/network/network-status';
+import { WriteResult } from '../core/write/write.service';
+import { ConfirmSheet } from '../shared/components/confirm-sheet/confirm-sheet';
+import { JarCard } from '../shared/components/jar-card/jar-card';
+import { NoticeBox } from '../shared/components/notice-box/notice-box';
+import {
+  JarDraft,
+  JarPlan,
+  PlanError,
+  canSavePlan,
+  isValidJar,
+  nextSortOrder,
+  removeJar,
+  totalPercent,
+} from './jar-plan';
+import { JarService } from './jar.service';
+
+const COLORS = ['#F97316', '#2563EB', '#0D9488', '#7C3AED', '#DB2777', '#64748B'];
+
+// TODO: chờ Nam thêm chuỗi này vào core/messages.ts (NFR-05)
+const UNKNOWN_RESULT = 'Chưa rõ kết quả lưu, hãy kiểm tra lại kế hoạch hũ vừa tải';
 
 @Component({
   selector: 'app-jars',
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar],
+  imports: [
+    ConfirmSheet,
+    IonButton,
+    IonContent,
+    IonHeader,
+    IonIcon,
+    IonInput,
+    IonModal,
+    IonSpinner,
+    IonTitle,
+    IonToolbar,
+    JarCard,
+    NoticeBox,
+  ],
   templateUrl: './jars.html',
+  styles: `
+    .choices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .choice {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      font-size: 18px;
+    }
+
+    .choice.selected {
+      border-color: var(--ion-text-color, #000);
+    }
+  `,
 })
-export class JarsPage {}
+export class JarsPage implements OnInit {
+  private readonly auth = inject(FIREBASE_AUTH);
+  private readonly service = inject(JarService);
+  readonly network = inject(NetworkStatus);
+
+  readonly messages = MESSAGES;
+  readonly colors = COLORS;
+  readonly icons = JAR_ICONS;
+  readonly nameMaxLength = JAR_NAME_MAX_LENGTH;
+  readonly maxTotal = MAX_TOTAL_JARS;
+
+  readonly plan = signal<JarPlan | null>(null);
+  readonly templates = signal<JarTemplate[]>([]);
+  readonly editing = signal<JarDraft | null>(null);
+  readonly confirmingRemove = signal(false);
+  readonly notice = signal('');
+  readonly busy = signal(false);
+  readonly dirty = signal(false);
+
+  readonly activeJars = computed(() => this.plan()?.drafts.filter((j) => j.isActive) ?? []);
+  readonly hiddenJars = computed(() => this.plan()?.drafts.filter((j) => !j.isActive) ?? []);
+  readonly total = computed(() => totalPercent(this.plan()?.drafts ?? []));
+  readonly canSave = computed(() => {
+    const plan = this.plan();
+    return !!plan && this.dirty() && !this.busy() && canSavePlan(plan);
+  });
+  readonly editingValid = computed(() => {
+    const jar = this.editing();
+    return !!jar && isValidJar(jar);
+  });
+
+  private uid = '';
+
+  constructor() {
+    registerJarIcons();
+  }
+
+  async ngOnInit(): Promise<void> {
+    await this.auth.authStateReady();
+    this.uid = this.auth.currentUser?.uid ?? '';
+    if (this.uid) await this.reload();
+  }
+
+  async reload(): Promise<void> {
+    if (!this.network.online()) {
+      this.notice.set(MESSAGES.networkRequired);
+      return;
+    }
+    try {
+      const plan = await this.service.loadPlan(this.uid);
+      this.plan.set(plan);
+      this.dirty.set(false);
+      if (plan.drafts.length === 0) this.templates.set(await this.service.loadTemplates());
+    } catch {
+      this.notice.set(MESSAGES.authFailed);
+    }
+  }
+
+  add(): void {
+    const plan = this.plan();
+    if (!plan || plan.drafts.length >= MAX_TOTAL_JARS) return;
+    this.editing.set({
+      id: this.service.newJarId(this.uid),
+      isNew: true,
+      name: '',
+      allocationPercent: 0,
+      color: COLORS[0],
+      icon: 'wallet-outline',
+      sortOrder: nextSortOrder(plan.drafts),
+      balance: 0,
+      availableBudget: 0,
+      isActive: true,
+      hasHistory: false,
+    });
+  }
+
+  edit(jar: JarDraft): void {
+    this.notice.set('');
+    this.editing.set({ ...jar });
+  }
+
+  change(patch: Partial<JarDraft>): void {
+    this.editing.update((jar) => jar && { ...jar, ...patch });
+  }
+
+  // Áp dụng vào bản nháp, chưa ghi lên máy chủ
+  apply(): void {
+    const jar = this.editing();
+    if (!jar || !isValidJar(jar)) return;
+    this.plan.update((plan) => {
+      if (!plan) return plan;
+      const exists = plan.drafts.some((j) => j.id === jar.id);
+      const drafts = exists
+        ? plan.drafts.map((j) => (j.id === jar.id ? jar : j))
+        : [...plan.drafts, jar];
+      return { ...plan, drafts };
+    });
+    this.dirty.set(true);
+    this.editing.set(null);
+  }
+
+  restore(jar: JarDraft): void {
+    this.plan.update(
+      (plan) =>
+        plan && {
+          ...plan,
+          drafts: plan.drafts.map((j) => (j.id === jar.id ? { ...j, isActive: true } : j)),
+        },
+    );
+    this.dirty.set(true);
+  }
+
+  askRemove(): void {
+    const plan = this.plan();
+    const jar = this.editing();
+    if (!plan || !jar) return;
+    try {
+      removeJar(plan, jar.id);
+      this.confirmingRemove.set(true);
+    } catch (error) {
+      this.editing.set(null);
+      this.showError(error);
+    }
+  }
+
+  remove(): void {
+    const jar = this.editing();
+    this.confirmingRemove.set(false);
+    if (!jar) return;
+    this.plan.update((plan) => plan && removeJar(plan, jar.id));
+    this.dirty.set(true);
+    this.editing.set(null);
+  }
+
+  async save(): Promise<void> {
+    const plan = this.plan();
+    if (!plan || !this.canSave()) return;
+    await this.write(() => this.service.savePlan(this.uid, plan));
+  }
+
+  async useTemplate(template: JarTemplate): Promise<void> {
+    const plan = this.plan();
+    if (!plan || this.busy()) return;
+    const ids = template.jars.map(() => this.service.newJarId(this.uid));
+    await this.write(() => this.service.applyTemplate(this.uid, template, ids, plan.planVersion));
+  }
+
+  private async write(run: () => Promise<WriteResult<void>>): Promise<void> {
+    this.busy.set(true);
+    this.notice.set('');
+    try {
+      const result = await run();
+      if (result.status === 'success') await this.reload();
+      else if (result.status === 'offline') this.notice.set(MESSAGES.networkRequired);
+      else if (result.status === 'failed') this.notice.set(MESSAGES.saveFailed);
+      else {
+        await this.reload();
+        this.notice.set(UNKNOWN_RESULT);
+      }
+    } catch (error) {
+      this.showError(error);
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  private showError(error: unknown): void {
+    this.notice.set(error instanceof PlanError ? error.message : MESSAGES.saveFailed);
+  }
+}
