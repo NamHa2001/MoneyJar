@@ -51,7 +51,7 @@ export class DashboardPage implements OnInit {
       const plan = await this.service.loadPlan(uid);
       this.jars.set(plan.drafts.filter((j) => j.isActive));
     } catch {
-      this.notice.set(MESSAGES.authFailed);
+      this.notice.set(MESSAGES.loadFailed);
     }
   }
 }
