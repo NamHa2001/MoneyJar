@@ -11,5 +11,8 @@
       "port": 4000
     },
     "singleProjectMode": true
+  },
+  "firestore": {
+    "indexes": "firestore.indexes.json"
   }
 }
