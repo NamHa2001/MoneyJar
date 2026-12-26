@@ -4,4 +4,146 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content></ion-content>
+<ion-content class="ion-padding">
+  <ion-input
+    data-testid="income-source"
+    class="ion-margin-bottom"
+    fill="outline"
+    labelPlacement="stacked"
+    label="Nguồn thu"
+    placeholder="Ví dụ: Gia đình gửi"
+    [maxlength]="sourceMax"
+    [value]="source()"
+    (ionInput)="source.set(text($event))"
+  ></ion-input>
+
+  <app-money-input
+    data-testid="income-amount"
+    class="ion-margin-bottom"
+    style="display: block"
+    label="Số tiền"
+    [(value)]="amount"
+  />
+
+  <ion-input
+    data-testid="income-date"
+    class="ion-margin-bottom"
+    fill="outline"
+    labelPlacement="stacked"
+    label="Ngày thu"
+    type="date"
+    [min]="monthStart"
+    [max]="today"
+    [value]="date()"
+    (ionInput)="date.set(text($event))"
+  ></ion-input>
+
+  <ion-input
+    data-testid="income-note"
+    class="ion-margin-bottom"
+    fill="outline"
+    labelPlacement="stacked"
+    label="Ghi chú"
+    [maxlength]="noteMax"
+    [value]="note()"
+    (ionInput)="note.set(text($event))"
+  ></ion-input>
+
+  @if (error()) {
+    <p role="alert" data-testid="form-error">{{ error() }}</p>
+  }
+
+  <ion-button
+    data-testid="income-submit"
+    expand="block"
+    style="text-transform: none"
+    [disabled]="busy()"
+    (click)="save()"
+  >
+    Lưu khoản thu
+  </ion-button>
+
+  <h2>Lịch sử thu nhập</h2>
+
+  <ion-input
+    data-testid="income-month"
+    class="ion-margin-bottom"
+    fill="outline"
+    labelPlacement="stacked"
+    label="Tháng"
+    type="month"
+    [max]="currentMonth"
+    [value]="month()"
+    (ionChange)="selectMonth(text($event))"
+  ></ion-input>
+
+  <ion-input
+    data-testid="income-from"
+    class="ion-margin-bottom"
+    fill="outline"
+    labelPlacement="stacked"
+    label="Từ ngày"
+    type="date"
+    [value]="from()"
+    (ionChange)="filter(text($event), to())"
+  ></ion-input>
+
+  <ion-input
+    data-testid="income-to"
+    class="ion-margin-bottom"
+    fill="outline"
+    labelPlacement="stacked"
+    label="Đến ngày"
+    type="date"
+    [value]="to()"
+    (ionChange)="filter(from(), text($event))"
+  ></ion-input>
+
+  <ion-input
+    data-testid="income-search"
+    class="ion-margin-bottom"
+    fill="outline"
+    labelPlacement="stacked"
+    label="Tìm nguồn thu hoặc ghi chú"
+    [value]="keyword()"
+    (ionInput)="keyword.set(text($event))"
+  ></ion-input>
+
+  @if (loadError()) {
+    <p role="alert" data-testid="load-error">{{ loadError() }}</p>
+    <ion-button fill="outline" style="text-transform: none" (click)="load()">Thử lại</ion-button>
+  }
+
+  <ion-list>
+    @for (item of visible(); track item.id) {
+      <ion-item data-testid="income-item">
+        <ion-label class="ion-text-wrap">
+          <h3>{{ item.source }}</h3>
+          <p>
+            {{ item.date | dayMonth }}
+            @if (item.note) {
+              · {{ item.note }}
+            }
+          </p>
+        </ion-label>
+        <ion-label slot="end">{{ item.totalAmount | vnd }}</ion-label>
+      </ion-item>
+    }
+  </ion-list>
+
+  @if (cursor()) {
+    @if (keyword() && !visible().length) {
+      <p>{{ loadMoreHint }}</p>
+    }
+    <ion-button
+      data-testid="income-more"
+      expand="block"
+      fill="outline"
+      style="text-transform: none"
+      [disabled]="loading()"
+      (click)="load(true)"
+    >
+      Tải thêm
+    </ion-button>
+  }
+</ion-content>

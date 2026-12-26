@@ -1,0 +1,111 @@
+import { Injectable, inject } from '@angular/core';
+import {
+  QueryDocumentSnapshot,
+  Timestamp,
+  doc,
+  documentId,
+  getDocsFromServer,
+  limit,
+  orderBy,
+  query,
+  serverTimestamp,
+  startAfter,
+  where,
+} from 'firebase/firestore';
+import { allocateIncome } from '../core/logic/allocate-income';
+import { FIRESTORE } from '../core/firebase/firebase';
+import { incomeDoc, incomesCol, jarDoc } from '../core/firebase/paths';
+import { Income } from '../core/models';
+import { PAGE_SIZE } from '../core/models/limits';
+import { readCycle, writeRollover } from '../core/month/cycle';
+import { vietnamStartOfDay } from '../core/time/date';
+import { WriteResult, WriteService } from '../core/write/write.service';
+import { IncomeDraft } from './income-draft';
+
+export interface IncomePageResult {
+  items: (Income & { id: string })[];
+  // Vị trí để tải trang sau, null là đã hết
+  cursor: QueryDocumentSnapshot<Income> | null;
+}
+
+function startOfDay(date: string): Timestamp {
+  return Timestamp.fromDate(vietnamStartOfDay(date));
+}
+
+@Injectable({ providedIn: 'root' })
+export class IncomeService {
+  private readonly db = inject(FIRESTORE);
+  private readonly writer = inject(WriteService);
+
+  // Sinh ID trước khi ghi để lần gửi lại dùng cùng ID (SRS A.5)
+  newIncomeId(uid: string): string {
+    return doc(incomesCol(this.db, uid)).id;
+  }
+
+  // Một tháng, mới nhất trước, mỗi lần PAGE_SIZE bản ghi. from, to rỗng là không lọc.
+  async history(
+    uid: string,
+    monthKey: string,
+    from: string,
+    to: string,
+    after: QueryDocumentSnapshot<Income> | null,
+  ): Promise<IncomePageResult> {
+    const snapshot = await getDocsFromServer(
+      query(
+        incomesCol(this.db, uid),
+        where('monthKey', '==', monthKey),
+        ...(from ? [where('date', '>=', startOfDay(from))] : []),
+        ...(to ? [where('date', '<=', startOfDay(to))] : []),
+        orderBy('date', 'desc'),
+        orderBy('createdAt', 'desc'),
+        orderBy(documentId(), 'desc'),
+        ...(after ? [startAfter(after)] : []),
+        limit(PAGE_SIZE),
+      ),
+    );
+    return {
+      items: snapshot.docs.map((item) => ({ id: item.id, ...item.data() })),
+      cursor: snapshot.docs.length === PAGE_SIZE ? snapshot.docs[PAGE_SIZE - 1] : null,
+    };
+  }
+
+  save(uid: string, incomeId: string, draft: IncomeDraft): Promise<WriteResult<void>> {
+    const total = draft.amount ?? 0;
+    const note = draft.note.trim();
+
+    return this.writer.runWrite(async (tx) => {
+      const cycle = await readCycle(tx, this.db, uid, new Date());
+      const ref = incomeDoc(this.db, uid, incomeId);
+      // Lần gửi trước đã ghi rồi thì không cộng tiền lần nữa
+      if ((await tx.get(ref)).exists()) return;
+
+      // Chỉ chia cho hũ đang hoạt động, kế hoạch chưa đủ 100% thì ném lỗi
+      const allocations = allocateIncome(
+        total,
+        cycle.jars
+          .filter((jar) => jar.data.isActive)
+          .map((jar) => ({ jarId: jar.id, allocationPercent: jar.data.allocationPercent })),
+      );
+
+      writeRollover(tx, this.db, uid, cycle);
+      tx.set(ref, {
+        source: draft.source.trim(),
+        totalAmount: total,
+        allocations,
+        date: startOfDay(draft.date),
+        monthKey: draft.date.slice(0, 7),
+        ...(note ? { note } : {}),
+        createdAt: serverTimestamp(),
+      });
+
+      for (const { jarId, amount } of allocations) {
+        const jar = cycle.jars.find((item) => item.id === jarId)!.data;
+        tx.update(jarDoc(this.db, uid, jarId), {
+          balance: jar.balance + amount,
+          availableBudget: jar.availableBudget + amount,
+          hasHistory: true,
+        });
+      }
+    });
+  }
+}

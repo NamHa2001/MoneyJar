@@ -1,7 +1,166 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>Đăng nhập / Đăng ký</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content>
+  <main>
+    <div class="brand">
+      <span class="logo"><ion-icon name="wallet" aria-hidden="true"></ion-icon></span>
+      MoneyJar
+    </div>
 
-<ion-content></ion-content>
+    <div class="heading">
+      <div>
+        <h1>{{ headings[mode()].title }}</h1>
+        <p>{{ headings[mode()].subtitle }}</p>
+      </div>
+      <ion-icon name="wallet-outline" aria-hidden="true"></ion-icon>
+    </div>
+
+    @if (retry()) {
+      @if (error()) {
+        <p class="error" role="alert" data-testid="form-error">{{ error() }}</p>
+      }
+      <ion-button expand="block" [disabled]="busy()" (click)="retryProfile()">
+        @if (busy()) {
+          <ion-spinner name="crescent"></ion-spinner>
+        } @else {
+          Thử lại
+        }
+      </ion-button>
+      <ion-button expand="block" fill="outline" [disabled]="busy()" (click)="cancelRetry()">
+        Quay lại đăng nhập
+      </ion-button>
+    } @else {
+      <form novalidate (submit)="submit($event)">
+        @if (mode() === 'register') {
+          <div class="field">
+            <span>Họ và tên</span>
+            <ion-input
+              data-testid="register-name"
+              aria-label="Họ và tên"
+              placeholder="Nhập họ và tên"
+              autocomplete="name"
+              [value]="name()"
+              (ionInput)="name.set(text($event))"
+            ></ion-input>
+          </div>
+        }
+
+        <div class="field">
+          <span>Email</span>
+          <ion-input
+            [attr.data-testid]="mode() + '-email'"
+            aria-label="Email"
+            type="email"
+            placeholder="ban@example.com"
+            autocomplete="email"
+            [value]="email()"
+            (ionInput)="email.set(text($event))"
+          ></ion-input>
+        </div>
+
+        @if (mode() !== 'forgot') {
+          <div class="field">
+            <span>Mật khẩu</span>
+            <ion-input
+              [attr.data-testid]="mode() + '-password'"
+              aria-label="Mật khẩu"
+              type="password"
+              [placeholder]="mode() === 'register' ? 'Tối thiểu 6 ký tự' : 'Nhập mật khẩu'"
+              [autocomplete]="mode() === 'register' ? 'new-password' : 'current-password'"
+              [value]="password()"
+              (ionInput)="password.set(text($event))"
+            ></ion-input>
+          </div>
+        }
+
+        @if (mode() === 'register') {
+          <div class="field">
+            <span>Xác nhận mật khẩu</span>
+            <ion-input
+              data-testid="register-confirm"
+              aria-label="Xác nhận mật khẩu"
+              type="password"
+              placeholder="Nhập lại mật khẩu"
+              autocomplete="new-password"
+              [value]="confirm()"
+              (ionInput)="confirm.set(text($event))"
+            ></ion-input>
+          </div>
+        }
+
+        @if (mode() === 'login') {
+          <div class="options">
+            <ion-checkbox
+              data-testid="remember-me"
+              labelPlacement="end"
+              [checked]="remember()"
+              (ionChange)="remember.set($event.detail.checked)"
+            >
+              {{ messages.rememberMeLabel }}
+            </ion-checkbox>
+            <button
+              type="button"
+              class="link"
+              data-testid="forgot-password"
+              (click)="show('forgot')"
+            >
+              {{ messages.forgotPasswordLabel }}
+            </button>
+          </div>
+        }
+
+        @if (error()) {
+          <p class="error" role="alert" data-testid="form-error">{{ error() }}</p>
+        }
+
+        <ion-button
+          expand="block"
+          type="submit"
+          [attr.data-testid]="mode() + '-submit'"
+          [disabled]="busy()"
+        >
+          @if (busy()) {
+            <ion-spinner name="crescent"></ion-spinner>
+          } @else if (mode() === 'login') {
+            Đăng nhập
+          } @else if (mode() === 'register') {
+            Tạo tài khoản
+          } @else {
+            Gửi hướng dẫn
+          }
+        </ion-button>
+      </form>
+
+      @if (resetSent()) {
+        <div class="note" role="status">{{ messages.passwordResetSent }}</div>
+      }
+
+      @if (mode() === 'login') {
+        <ion-button
+          expand="block"
+          fill="outline"
+          data-testid="google-login"
+          [disabled]="busy()"
+          (click)="google()"
+        >
+          Đăng nhập bằng Google
+        </ion-button>
+        <ion-button
+          expand="block"
+          fill="outline"
+          data-testid="register-tab"
+          [disabled]="busy()"
+          (click)="show('register')"
+        >
+          Tạo tài khoản
+        </ion-button>
+        <div class="note">
+          <strong>Hỗ trợ tài khoản</strong><br />
+          Xóa tài khoản và dữ liệu: liên hệ Manager Hà Văn Nam.
+        </div>
+      } @else {
+        <ion-button expand="block" fill="outline" [disabled]="busy()" (click)="show('login')">
+          Quay lại đăng nhập
+        </ion-button>
+      }
+    }
+  </main>
+</ion-content>
