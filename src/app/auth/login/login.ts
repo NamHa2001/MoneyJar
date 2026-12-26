@@ -41,9 +41,22 @@ export class LoginPage {
   readonly busy = signal(false);
   readonly error = signal('');
   readonly resetSent = signal(false);
+  // Đã đăng nhập nhưng chưa tạo được hồ sơ
+  readonly retry = signal(false);
 
   constructor() {
     addIcons({ wallet, walletOutline });
+  }
+
+  // Đã đăng nhập mà vào /login thì chuyển thẳng về /home
+  async ionViewWillEnter(): Promise<void> {
+    this.password.set('');
+    this.confirm.set('');
+    if (await this.authService.restoreSession()) {
+      await this.retryProfile();
+    } else {
+      this.retry.set(false);
+    }
   }
 
   text(event: { detail: { value?: string | number | null } }): string {
@@ -79,15 +92,36 @@ export class LoginPage {
       } else {
         await this.authService.login(email, this.password(), this.remember());
       }
-      await this.router.navigateByUrl('/home');
+      await this.goHome();
     });
   }
 
   google(): void {
     void this.run(async () => {
       await this.authService.loginWithGoogle(this.remember());
-      await this.router.navigateByUrl('/home');
+      await this.goHome();
     });
+  }
+
+  retryProfile(): Promise<void> {
+    return this.run(async () => {
+      const user = this.authService.currentUser;
+      if (user) {
+        await this.authService.ensureProfile(user);
+        await this.goHome();
+      }
+    });
+  }
+
+  async cancelRetry(): Promise<void> {
+    await this.authService.logout();
+    this.retry.set(false);
+    this.show('login');
+  }
+
+  private async goHome(): Promise<void> {
+    this.retry.set(false);
+    await this.router.navigateByUrl('/home');
   }
 
   private validate(): string {
@@ -115,16 +149,17 @@ export class LoginPage {
       return;
     }
     this.error.set('');
-    if (!navigator.onLine) {
-      this.error.set(MESSAGES.networkRequired);
-      return;
-    }
     this.busy.set(true);
     try {
+      if (!navigator.onLine) {
+        throw { code: 'unavailable' };
+      }
       await action();
     } catch (error) {
       const installed = window.matchMedia?.('(display-mode: standalone)').matches ?? false;
       this.error.set(authErrorMessage(error, installed) ?? '');
+      // Tài khoản đã có, chỉ cần tạo lại hồ sơ
+      this.retry.set(this.authService.currentUser !== null);
     } finally {
       this.busy.set(false);
     }

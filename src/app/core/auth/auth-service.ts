@@ -24,6 +24,16 @@ export class AuthService {
   private readonly auth = inject(FIREBASE_AUTH);
   private readonly db = inject(FIRESTORE);
 
+  get currentUser(): User | null {
+    return this.auth.currentUser;
+  }
+
+  // Chờ Firebase khôi phục phiên đã ghi nhớ
+  async restoreSession(): Promise<User | null> {
+    await this.auth.authStateReady();
+    return this.auth.currentUser;
+  }
+
   async register(name: string, email: string, password: string, remember: boolean): Promise<void> {
     // Kiểm tra trước khi tạo tài khoản Auth
     if (!isValidDisplayName(name)) {
