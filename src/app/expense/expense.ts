@@ -72,6 +72,7 @@ export class ExpensePage {
   readonly note = signal('');
   readonly busy = signal(false);
   readonly error = signal('');
+  readonly success = signal('');
   readonly short = signal<Short | null>(null);
   readonly sourceId = signal('');
 
@@ -174,6 +175,7 @@ export class ExpensePage {
   }
 
   async save(): Promise<void> {
+    this.success.set('');
     const uid = this.authService.currentUser?.uid;
     if (!uid || this.busy()) return;
 
@@ -224,6 +226,7 @@ export class ExpensePage {
         this.sourceId.set('');
       } else {
         this.pending = null;
+        this.success.set(MESSAGES.writeSuccess);
         this.cancelBorrow();
         this.amount.set(null);
         this.note.set('');

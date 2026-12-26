@@ -69,6 +69,7 @@ export class TransferPage {
   readonly note = signal('');
   readonly busy = signal(false);
   readonly error = signal('');
+  readonly success = signal('');
 
   readonly month = signal(this.currentMonth);
   readonly jars = signal<(Jar & { id: string })[]>([]);
@@ -125,6 +126,7 @@ export class TransferPage {
   }
 
   async save(): Promise<void> {
+    this.success.set('');
     const uid = this.authService.currentUser?.uid;
     if (!uid || this.busy()) return;
 
@@ -166,6 +168,7 @@ export class TransferPage {
         void this.load();
       } else {
         this.pending = null;
+        this.success.set(MESSAGES.writeSuccess);
         this.amount.set(null);
         this.note.set('');
         await this.load();

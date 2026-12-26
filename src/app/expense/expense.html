@@ -133,6 +133,10 @@
       Lưu khoản chi
     </ion-button>
 
+    @if (success()) {
+      <p role="status" data-testid="write-success">{{ success() }}</p>
+    }
+
     <h2>Lịch sử chi</h2>
 
     <ion-input

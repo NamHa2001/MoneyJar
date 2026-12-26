@@ -61,6 +61,7 @@ export class IncomePage {
   readonly note = signal('');
   readonly busy = signal(false);
   readonly error = signal('');
+  readonly success = signal('');
 
   readonly currentMonth = this.today.slice(0, 7);
   readonly month = signal(this.currentMonth);
@@ -138,6 +139,7 @@ export class IncomePage {
   }
 
   async save(): Promise<void> {
+    this.success.set('');
     const uid = this.authService.currentUser?.uid;
     if (!uid || this.busy()) return;
 
@@ -169,6 +171,7 @@ export class IncomePage {
 
       if (result.status === 'success') {
         this.pending = null;
+        this.success.set(MESSAGES.writeSuccess);
         this.source.set('');
         this.amount.set(null);
         this.note.set('');

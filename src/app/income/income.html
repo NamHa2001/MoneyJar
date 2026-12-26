@@ -58,6 +58,10 @@
     </p>
   }
 
+  @if (success()) {
+    <p role="status" data-testid="write-success">{{ success() }}</p>
+  }
+
   <ion-button
     data-testid="income-submit"
     expand="block"
