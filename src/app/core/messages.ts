@@ -42,6 +42,8 @@ export const MESSAGES = {
 
   // Chi tiêu và mượn hũ (SRS 7.3)
   noSingleJarEnough: 'Không có hũ nào đủ tiền một mình',
+  notEnoughInJar: (missing: string) => `Hũ không đủ tiền, còn thiếu ${missing}`,
+  borrowJarLabel: 'Mượn hũ',
 
   // Xóa giao dịch (SRS 7.5)
   jarHidden: (jarName: string) => `Hũ ${jarName} đang ẩn, hãy bật lại hũ trước`,
