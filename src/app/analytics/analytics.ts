@@ -118,7 +118,7 @@ export class AnalyticsPage implements OnInit, OnDestroy {
       const stats = await this.service.load(uid, month);
       if (this.month() === month) this.stats.set(stats);
     } catch {
-      this.notice.set(MESSAGES.authFailed);
+      this.notice.set(MESSAGES.loadFailed);
     }
   }
 
