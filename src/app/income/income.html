@@ -4,4 +4,62 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content></ion-content>
+<ion-content class="ion-padding">
+  <ion-input
+    data-testid="income-source"
+    class="ion-margin-bottom"
+    fill="outline"
+    labelPlacement="stacked"
+    label="Nguồn thu"
+    placeholder="Ví dụ: Gia đình gửi"
+    [maxlength]="sourceMax"
+    [value]="source()"
+    (ionInput)="source.set(text($event))"
+  ></ion-input>
+
+  <app-money-input
+    data-testid="income-amount"
+    class="ion-margin-bottom"
+    style="display: block"
+    label="Số tiền"
+    [(value)]="amount"
+  />
+
+  <ion-input
+    data-testid="income-date"
+    class="ion-margin-bottom"
+    fill="outline"
+    labelPlacement="stacked"
+    label="Ngày thu"
+    type="date"
+    [min]="monthStart"
+    [max]="today"
+    [value]="date()"
+    (ionInput)="date.set(text($event))"
+  ></ion-input>
+
+  <ion-input
+    data-testid="income-note"
+    class="ion-margin-bottom"
+    fill="outline"
+    labelPlacement="stacked"
+    label="Ghi chú"
+    [maxlength]="noteMax"
+    [value]="note()"
+    (ionInput)="note.set(text($event))"
+  ></ion-input>
+
+  @if (error()) {
+    <p role="alert" data-testid="form-error">{{ error() }}</p>
+  }
+
+  <ion-button
+    data-testid="income-submit"
+    expand="block"
+    style="text-transform: none"
+    [disabled]="busy()"
+    (click)="save()"
+  >
+    Lưu khoản thu
+  </ion-button>
+</ion-content>
