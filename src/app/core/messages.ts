@@ -44,6 +44,8 @@ export const MESSAGES = {
 
   // Ghi dữ liệu (SRS 7.4.1, A.1)
   saveFailed: 'Không thể lưu, vui lòng thử lại',
+  loadFailed: 'Không thể tải dữ liệu, vui lòng thử lại',
+  unknownResult: 'Chưa rõ kết quả lưu. Hãy tải lại dữ liệu và kiểm tra trước khi nhập lại',
 
   // Cảnh báo và dự báo (SRS 7.6)
   notEnoughDataToForecast: 'Chưa đủ dữ liệu để dự báo',
