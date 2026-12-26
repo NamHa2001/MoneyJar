@@ -48,7 +48,9 @@
                     </p>
                   }
                 }
-                <p>Tối đa mỗi ngày: {{ jar.maxPerDay ?? 0 | vnd }}</p>
+                @if (forecast.kind !== 'empty') {
+                  <p>Tối đa mỗi ngày: {{ jar.maxPerDay ?? 0 | vnd }}</p>
+                }
               }
             </ion-label>
           </ion-item>
