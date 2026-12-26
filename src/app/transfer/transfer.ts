@@ -14,10 +14,13 @@ import {
 } from '@ionic/angular';
 import { QueryDocumentSnapshot } from 'firebase/firestore';
 import { AuthService } from '../core/auth/auth-service';
+import { DeleteService, Shortfall } from '../core/delete/delete.service';
+import { runDelete } from '../core/delete/run-delete';
 import { MESSAGES } from '../core/messages';
 import { Jar, Transfer } from '../core/models';
 import { MAX_AMOUNT, MIN_AMOUNT, NOTE_MAX_LENGTH } from '../core/models/limits';
 import { vietnamDayKey } from '../core/time/date';
+import { ConfirmSheet } from '../shared/components/confirm-sheet/confirm-sheet';
 import { MoneyInput } from '../shared/components/money-input/money-input';
 import { DayMonthPipe } from '../shared/pipes/day-month.pipe';
 import { VndPipe } from '../shared/pipes/vnd.pipe';
@@ -27,6 +30,7 @@ import { TransferService } from './transfer.service';
 @Component({
   selector: 'app-transfer',
   imports: [
+    ConfirmSheet,
     IonButton,
     IonContent,
     IonHeader,
@@ -46,6 +50,11 @@ import { TransferService } from './transfer.service';
 })
 export class TransferPage {
   private readonly authService = inject(AuthService);
+  private readonly deleteService = inject(DeleteService);
+  readonly removing = signal<(Transfer & { id: string }) | null>(null);
+  readonly deleteError = signal('');
+  readonly shortfalls = signal<Shortfall[]>([]);
+  readonly messages = MESSAGES;
   private readonly service = inject(TransferService);
 
   readonly noteMax = NOTE_MAX_LENGTH;
@@ -166,5 +175,22 @@ export class TransferPage {
     } finally {
       this.busy.set(false);
     }
+  }
+
+  // SRS 7.5: chỉ gọi sau khi người dùng đã xác nhận
+  async remove(): Promise<void> {
+    const uid = this.authService.currentUser?.uid;
+    const item = this.removing();
+    this.removing.set(null);
+    if (!uid || !item || this.busy()) return;
+
+    this.deleteError.set('');
+    this.shortfalls.set([]);
+    this.busy.set(true);
+    const view = await runDelete(() => this.deleteService.deleteTransfer(uid, item.id));
+    this.deleteError.set(view.error);
+    this.shortfalls.set(view.shortfalls);
+    if (view.reload) await this.load();
+    this.busy.set(false);
   }
 }

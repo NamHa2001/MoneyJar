@@ -52,6 +52,9 @@ export const MESSAGES = {
   deleteIncomeConfirm: 'Số tiền đã chia vào các hũ sẽ được trừ lại',
   jarShortfall: (jarName: string, balance: string, required: string, missing: string) =>
     `Hũ ${jarName}: đang có ${balance}, cần ${required}, còn thiếu ${missing}`,
+  deleteExpenseConfirm: 'Số tiền đã chi sẽ được hoàn lại vào hũ',
+  deleteBorrowExpenseConfirm: 'Số tiền đã chi được hoàn lại và khoản mượn hũ kèm theo cũng bị xóa',
+  deleteTransferConfirm: 'Số tiền sẽ được trả về hũ nguồn',
   transferThenRetry: 'Hãy chuyển tiền từ hũ khác vào rồi thử lại.',
 
   // Ghi dữ liệu (SRS 7.4.1, A.1)

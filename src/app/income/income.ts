@@ -12,7 +12,8 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 import { AuthService } from '../core/auth/auth-service';
-import { DeleteError, DeleteService, Shortfall } from '../core/delete/delete.service';
+import { DeleteService, Shortfall } from '../core/delete/delete.service';
+import { runDelete } from '../core/delete/run-delete';
 import { MESSAGES } from '../core/messages';
 import { NOTE_MAX_LENGTH, SOURCE_MAX_LENGTH } from '../core/models/limits';
 import { Income } from '../core/models';
@@ -198,26 +199,10 @@ export class IncomePage {
     this.deleteError.set('');
     this.shortfalls.set([]);
     this.busy.set(true);
-    try {
-      const result = await this.deleteService.deleteIncome(uid, id);
-      if (result.status === 'success') {
-        await this.load();
-      } else if (result.status === 'unknown') {
-        this.deleteError.set(MESSAGES.unknownResult);
-        await this.load();
-      } else {
-        this.deleteError.set(
-          result.status === 'offline' ? MESSAGES.networkRequired : MESSAGES.saveFailed,
-        );
-      }
-    } catch (error) {
-      if (error instanceof DeleteError && error.reason === 'shortfall') {
-        this.shortfalls.set(error.shortfalls);
-      } else {
-        this.deleteError.set(error instanceof DeleteError ? error.message : MESSAGES.saveFailed);
-      }
-    } finally {
-      this.busy.set(false);
-    }
+    const view = await runDelete(() => this.deleteService.deleteIncome(uid, id));
+    this.deleteError.set(view.error);
+    this.shortfalls.set(view.shortfalls);
+    if (view.reload) await this.load();
+    this.busy.set(false);
   }
 }

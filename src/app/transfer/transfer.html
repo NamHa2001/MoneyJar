@@ -102,6 +102,27 @@
     <ion-button fill="outline" style="text-transform: none" (click)="load()">Thử lại</ion-button>
   }
 
+  @if (deleteError()) {
+    <p role="alert" data-testid="delete-error">{{ deleteError() }}</p>
+  }
+  @if (shortfalls().length) {
+    <div role="alert" data-testid="delete-shortfall">
+      @for (jar of shortfalls(); track $index) {
+        <p>
+          {{
+            messages.jarShortfall(
+              jar.jarName,
+              jar.balance | vnd,
+              jar.required | vnd,
+              jar.missing | vnd
+            )
+          }}
+        </p>
+      }
+      <p>{{ messages.transferThenRetry }}</p>
+    </div>
+  }
+
   <ion-list>
     @for (item of items(); track item.id) {
       <ion-item data-testid="transfer-item">
@@ -118,6 +139,19 @@
           </p>
         </ion-label>
         <ion-label slot="end">{{ item.amount | vnd }}</ion-label>
+        @if (item.type === 'manual' && item.monthKey === currentMonth) {
+          <ion-button
+            data-testid="transfer-delete"
+            slot="end"
+            fill="clear"
+            color="danger"
+            style="text-transform: none"
+            [disabled]="busy()"
+            (click)="removing.set(item)"
+          >
+            Xóa
+          </ion-button>
+        }
       </ion-item>
     }
   </ion-list>
@@ -127,4 +161,15 @@
       Tải thêm
     </ion-button>
   }
+
+  <app-confirm-sheet
+    heading="Xóa giao dịch chuyển hũ"
+    [message]="messages.deleteTransferConfirm"
+    confirmText="Xóa"
+    cancelText="Hủy"
+    confirmColor="danger"
+    [isOpen]="!!removing()"
+    (confirmed)="remove()"
+    (cancelled)="removing.set(null)"
+  />
 </ion-content>
