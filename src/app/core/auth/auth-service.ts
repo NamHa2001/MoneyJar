@@ -12,9 +12,9 @@ import {
   signOut,
   updateProfile,
 } from 'firebase/auth';
-import { runTransaction } from 'firebase/firestore';
 import { FIREBASE_AUTH, FIRESTORE } from '../firebase/firebase';
 import { userDoc } from '../firebase/paths';
+import { WriteService } from '../write/write.service';
 import { toProfileError } from './auth-error';
 import { isValidDisplayName } from './display-name';
 import { buildNewProfile } from './new-profile';
@@ -24,6 +24,7 @@ import { ProfileCheck } from './profile-check';
 export class AuthService {
   private readonly auth = inject(FIREBASE_AUTH);
   private readonly db = inject(FIRESTORE);
+  private readonly writer = inject(WriteService);
   private readonly profileCheck = new ProfileCheck();
 
   get currentUser(): User | null {
@@ -81,19 +82,28 @@ export class AuthService {
   }
 
   // Chỉ tạo hồ sơ còn thiếu, không ghi đè hồ sơ đã có
-  // TODO: chuyển sang runWrite khi WP-02 xong
   ensureProfile(user: User): Promise<void> {
     return this.profileCheck.run(user.uid, async () => {
-      const ref = userDoc(this.db, user.uid);
-      try {
-        await runTransaction(this.db, async (transaction) => {
+      const result = await this.writer
+        .runWrite(async (transaction) => {
+          const ref = userDoc(this.db, user.uid);
           const snapshot = await transaction.get(ref);
           if (!snapshot.exists()) {
             transaction.set(ref, buildNewProfile(user.displayName, user.email ?? '', new Date()));
           }
+        })
+        .catch((error: unknown) => {
+          throw toProfileError(error);
         });
-      } catch (error) {
-        throw toProfileError(error);
+
+      if (result.status === 'offline') {
+        // authErrorMessage đổi mã này thành networkRequired
+        throw Object.assign(new Error('offline'), { code: 'unavailable' });
+      }
+      if (result.status !== 'success') {
+        throw Object.assign(new Error('profile create failed'), {
+          code: 'moneyjar/profile-create-failed',
+        });
       }
     });
   }
