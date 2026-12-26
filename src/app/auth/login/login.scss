@@ -1,0 +1,126 @@
+ion-content {
+  --background: #faf7ff;
+  --color: #22104f;
+}
+
+main {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.brand,
+.heading,
+.options {
+  display: flex;
+  align-items: center;
+}
+
+.brand {
+  gap: 8px;
+  font-weight: 700;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #6744c4;
+  color: #fff;
+}
+
+.heading {
+  justify-content: space-between;
+  gap: 12px;
+  margin: 24px 0;
+
+  h1 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+  }
+
+  > ion-icon {
+    flex-shrink: 0;
+    font-size: 56px;
+    color: #6744c4;
+  }
+}
+
+.field {
+  margin-bottom: 12px;
+
+  span {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  ion-input {
+    --padding-start: 12px;
+    --padding-end: 12px;
+    min-height: 48px;
+    border: 1px solid #ddd5f0;
+    border-radius: 8px;
+    font-size: 16px;
+  }
+}
+
+.options {
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+ion-checkbox {
+  --checkbox-background-checked: #6744c4;
+  --border-color-checked: #6744c4;
+  --checkmark-color: #fff;
+}
+
+.link {
+  background: none;
+  color: #6744c4;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+ion-button {
+  --background: #6744c4;
+  --color: #fff;
+  --border-radius: 8px;
+  --box-shadow: none;
+  height: 48px;
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+
+  &[fill='outline'] {
+    --background: transparent;
+    --border-color: #6744c4;
+    --color: #6744c4;
+  }
+}
+
+.error {
+  color: #b3261e;
+  font-size: 14px;
+}
+
+.note {
+  margin-bottom: 12px;
+  padding: 16px;
+  border: 1px solid #ddd5f0;
+  border-radius: 8px;
+  font-size: 14px;
+}
