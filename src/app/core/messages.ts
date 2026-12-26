@@ -47,6 +47,10 @@ export const MESSAGES = {
 
   // Xóa giao dịch (SRS 7.5)
   jarHidden: (jarName: string) => `Hũ ${jarName} đang ẩn, hãy bật lại hũ trước`,
+  deleteIncomeConfirm: 'Số tiền đã chia vào các hũ sẽ được trừ lại',
+  jarShortfall: (jarName: string, balance: string, required: string, missing: string) =>
+    `Hũ ${jarName}: đang có ${balance}, cần ${required}, còn thiếu ${missing}`,
+  transferThenRetry: 'Hãy chuyển tiền từ hũ khác vào rồi thử lại.',
 
   // Ghi dữ liệu (SRS 7.4.1, A.1)
   saveFailed: 'Không thể lưu, vui lòng thử lại',

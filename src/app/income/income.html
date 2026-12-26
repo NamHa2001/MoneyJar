@@ -121,11 +121,17 @@
     <div role="alert" data-testid="delete-shortfall">
       @for (jar of shortfalls(); track $index) {
         <p>
-          Hũ {{ jar.jarName }}: đang có {{ jar.balance | vnd }}, cần {{ jar.required | vnd }}, còn
-          thiếu {{ jar.missing | vnd }}
+          {{
+            messages.jarShortfall(
+              jar.jarName,
+              jar.balance | vnd,
+              jar.required | vnd,
+              jar.missing | vnd
+            )
+          }}
         </p>
       }
-      <p>Hãy chuyển tiền từ hũ khác vào rồi thử lại.</p>
+      <p>{{ messages.transferThenRetry }}</p>
     </div>
   }
 
@@ -177,7 +183,7 @@
 
   <app-confirm-sheet
     heading="Xóa khoản thu"
-    message="Số tiền đã chia vào các hũ sẽ được trừ lại"
+    [message]="messages.deleteIncomeConfirm"
     confirmText="Xóa"
     cancelText="Hủy"
     confirmColor="danger"

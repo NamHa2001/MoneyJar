@@ -72,6 +72,7 @@ export class IncomePage {
   readonly loading = signal(false);
   readonly loadError = signal('');
   readonly loadMoreHint = MESSAGES.loadMoreToSearch;
+  readonly messages = MESSAGES;
 
   // Khoản thu đang chờ xác nhận xóa
   readonly removing = signal<string | null>(null);
