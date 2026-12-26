@@ -2,8 +2,7 @@ import { MESSAGES } from '../messages';
 import { authErrorMessage, toProfileError } from './auth-error';
 
 describe('authErrorMessage', () => {
-  const message = (code: string, installedApp = false) =>
-    authErrorMessage({ code }, installedApp);
+  const message = (code: string, installedApp = false) => authErrorMessage({ code }, installedApp);
 
   it('đổi mã lỗi đăng nhập, đăng ký sang câu tiếng Việt', () => {
     expect(message('auth/invalid-credential')).toBe(MESSAGES.loginFailed);

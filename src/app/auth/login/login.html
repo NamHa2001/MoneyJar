@@ -17,40 +17,63 @@
       @if (mode() === 'register') {
         <div class="field">
           <span>Họ và tên</span>
-          <ion-input aria-label="Họ và tên" placeholder="Nhập họ và tên" autocomplete="name"
-            [value]="name()" (ionInput)="name.set(text($event))"></ion-input>
+          <ion-input
+            aria-label="Họ và tên"
+            placeholder="Nhập họ và tên"
+            autocomplete="name"
+            [value]="name()"
+            (ionInput)="name.set(text($event))"
+          ></ion-input>
         </div>
       }
 
       <div class="field">
         <span>Email</span>
-        <ion-input aria-label="Email" type="email" placeholder="ban@example.com" autocomplete="email"
-          [value]="email()" (ionInput)="email.set(text($event))"></ion-input>
+        <ion-input
+          aria-label="Email"
+          type="email"
+          placeholder="ban@example.com"
+          autocomplete="email"
+          [value]="email()"
+          (ionInput)="email.set(text($event))"
+        ></ion-input>
       </div>
 
       @if (mode() !== 'forgot') {
         <div class="field">
           <span>Mật khẩu</span>
-          <ion-input aria-label="Mật khẩu" type="password"
+          <ion-input
+            aria-label="Mật khẩu"
+            type="password"
             [placeholder]="mode() === 'register' ? 'Tối thiểu 6 ký tự' : 'Nhập mật khẩu'"
             [autocomplete]="mode() === 'register' ? 'new-password' : 'current-password'"
-            [value]="password()" (ionInput)="password.set(text($event))"></ion-input>
+            [value]="password()"
+            (ionInput)="password.set(text($event))"
+          ></ion-input>
         </div>
       }
 
       @if (mode() === 'register') {
         <div class="field">
           <span>Xác nhận mật khẩu</span>
-          <ion-input aria-label="Xác nhận mật khẩu" type="password" placeholder="Nhập lại mật khẩu"
+          <ion-input
+            aria-label="Xác nhận mật khẩu"
+            type="password"
+            placeholder="Nhập lại mật khẩu"
             autocomplete="new-password"
-            [value]="confirm()" (ionInput)="confirm.set(text($event))"></ion-input>
+            [value]="confirm()"
+            (ionInput)="confirm.set(text($event))"
+          ></ion-input>
         </div>
       }
 
       @if (mode() === 'login') {
         <div class="options">
-          <ion-checkbox labelPlacement="end" [checked]="remember()"
-            (ionChange)="remember.set($event.detail.checked)">
+          <ion-checkbox
+            labelPlacement="end"
+            [checked]="remember()"
+            (ionChange)="remember.set($event.detail.checked)"
+          >
             {{ messages.rememberMeLabel }}
           </ion-checkbox>
           <button type="button" class="link" (click)="show('forgot')">

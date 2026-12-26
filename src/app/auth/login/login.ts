@@ -1,13 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  IonButton,
-  IonCheckbox,
-  IonContent,
-  IonIcon,
-  IonInput,
-  IonSpinner,
-} from '@ionic/angular';
+import { IonButton, IonCheckbox, IonContent, IonIcon, IonInput, IonSpinner } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { wallet, walletOutline } from 'ionicons/icons';
 import { authErrorMessage } from '../../core/auth/auth-error';
