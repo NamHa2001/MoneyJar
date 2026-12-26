@@ -46,6 +46,8 @@
       </ion-button>
     } @else {
       <p role="alert">{{ messages.noSingleJarEnough }}</p>
+      <p>{{ messages.otherJarsBalance(otherTotal() | vnd) }}</p>
+      <p>{{ messages.transferThenSpend }}</p>
       <ion-button expand="block" style="text-transform: none" (click)="goTransfer()">
         Chuyển hũ
       </ion-button>

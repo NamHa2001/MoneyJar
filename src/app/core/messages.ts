@@ -42,6 +42,8 @@ export const MESSAGES = {
 
   // Chi tiêu và mượn hũ (SRS 7.3)
   noSingleJarEnough: 'Không có hũ nào đủ tiền một mình',
+  otherJarsBalance: (total: string) => `Tổng số dư các hũ khác: ${total}`,
+  transferThenSpend: 'Hãy dùng Chuyển hũ rồi ghi chi lại',
   notEnoughInJar: (missing: string) => `Hũ không đủ tiền, còn thiếu ${missing}`,
   borrowJarLabel: 'Mượn hũ',
 

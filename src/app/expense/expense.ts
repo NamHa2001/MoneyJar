@@ -142,6 +142,12 @@ export class ExpensePage {
     }
   }
 
+  readonly otherTotal = computed(() =>
+    this.activeJars()
+      .filter((jar) => jar.id !== this.jarId())
+      .reduce((sum, jar) => sum + jar.balance, 0),
+  );
+
   cancelBorrow(): void {
     this.short.set(null);
     this.sourceId.set('');
@@ -206,6 +212,7 @@ export class ExpensePage {
         this.error.set(messages[result.status]);
       } else if (result.value.kind === 'short') {
         this.short.set(result.value);
+        void this.load();
         this.sourceId.set('');
       } else {
         this.pending = null;
