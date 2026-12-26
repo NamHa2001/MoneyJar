@@ -1,7 +1,223 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>Chi tiêu</ion-title>
+    <ion-title>{{ short() ? messages.borrowJarLabel : 'Chi tiêu' }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content></ion-content>
+<ion-content class="ion-padding">
+  @if (short(); as info) {
+    <p>Khoản chi: {{ amount() | vnd }} ({{ jarName(jarId()) }})</p>
+    <p>
+      <strong>Số tiền cần mượn: {{ info.missing | vnd }}</strong>
+    </p>
+
+    @if (info.sources.length) {
+      <ion-select
+        data-testid="borrow-source"
+        class="ion-margin-bottom"
+        fill="outline"
+        labelPlacement="stacked"
+        label="Hũ nguồn"
+        [value]="sourceId()"
+        (ionChange)="sourceId.set(text($event))"
+      >
+        @for (jar of info.sources; track jar.id) {
+          <ion-select-option [value]="jar.id">
+            {{ jar.name }} ({{ jar.balance | vnd }})
+          </ion-select-option>
+        }
+      </ion-select>
+      <ion-button
+        data-testid="borrow-submit"
+        expand="block"
+        style="text-transform: none"
+        [disabled]="busy() || !sourceId()"
+        (click)="save()"
+      >
+        Mượn và ghi chi
+      </ion-button>
+      <ion-button
+        expand="block"
+        fill="outline"
+        style="text-transform: none"
+        (click)="declineBorrow()"
+      >
+        Không mượn
+      </ion-button>
+    } @else {
+      <p role="alert">{{ messages.noSingleJarEnough }}</p>
+      <p>{{ messages.otherJarsBalance(otherTotal() | vnd) }}</p>
+      <p>{{ messages.transferThenSpend }}</p>
+      <ion-button expand="block" style="text-transform: none" (click)="goTransfer()">
+        Chuyển hũ
+      </ion-button>
+      <ion-button
+        expand="block"
+        fill="outline"
+        style="text-transform: none"
+        (click)="cancelBorrow()"
+      >
+        Hủy
+      </ion-button>
+    }
+
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+  } @else {
+    <ion-select
+      data-testid="expense-jar"
+      class="ion-margin-bottom"
+      fill="outline"
+      labelPlacement="stacked"
+      label="Hũ chi"
+      [value]="jarId()"
+      (ionChange)="jarId.set(text($event))"
+    >
+      @for (jar of activeJars(); track jar.id) {
+        <ion-select-option [value]="jar.id"
+          >{{ jar.name }} ({{ jar.balance | vnd }})</ion-select-option
+        >
+      }
+    </ion-select>
+
+    <app-money-input
+      data-testid="expense-amount"
+      class="ion-margin-bottom"
+      style="display: block"
+      label="Số tiền"
+      [(value)]="amount"
+    />
+
+    <ion-input
+      data-testid="expense-date"
+      class="ion-margin-bottom"
+      fill="outline"
+      labelPlacement="stacked"
+      label="Ngày giao dịch"
+      type="date"
+      [min]="monthStart"
+      [max]="today"
+      [value]="date()"
+      (ionInput)="date.set(text($event))"
+    ></ion-input>
+
+    <ion-input
+      data-testid="expense-note"
+      class="ion-margin-bottom"
+      fill="outline"
+      labelPlacement="stacked"
+      label="Ghi chú"
+      [maxlength]="noteMax"
+      [value]="note()"
+      (ionInput)="note.set(text($event))"
+    ></ion-input>
+
+    @if (error()) {
+      <p role="alert" data-testid="form-error">{{ error() }}</p>
+    }
+
+    <ion-button
+      data-testid="expense-submit"
+      expand="block"
+      style="text-transform: none"
+      [disabled]="busy() || !jarId()"
+      (click)="save()"
+    >
+      Lưu khoản chi
+    </ion-button>
+
+    <h2>Lịch sử chi</h2>
+
+    <ion-input
+      class="ion-margin-bottom"
+      fill="outline"
+      labelPlacement="stacked"
+      label="Tháng"
+      type="month"
+      [max]="currentMonth"
+      [value]="month()"
+      (ionChange)="selectMonth(text($event))"
+    ></ion-input>
+
+    <ion-input
+      class="ion-margin-bottom"
+      fill="outline"
+      labelPlacement="stacked"
+      label="Từ ngày"
+      type="date"
+      [value]="from()"
+      (ionChange)="from.set(text($event)); load()"
+    ></ion-input>
+
+    <ion-input
+      class="ion-margin-bottom"
+      fill="outline"
+      labelPlacement="stacked"
+      label="Đến ngày"
+      type="date"
+      [value]="to()"
+      (ionChange)="to.set(text($event)); load()"
+    ></ion-input>
+
+    <ion-select
+      class="ion-margin-bottom"
+      fill="outline"
+      labelPlacement="stacked"
+      label="Lọc theo hũ"
+      [value]="jarFilter()"
+      (ionChange)="jarFilter.set(text($event)); load()"
+    >
+      <ion-select-option value="">Tất cả hũ</ion-select-option>
+      @for (jar of jars(); track jar.id) {
+        <ion-select-option [value]="jar.id">{{ jar.name }}</ion-select-option>
+      }
+    </ion-select>
+
+    <ion-input
+      class="ion-margin-bottom"
+      fill="outline"
+      labelPlacement="stacked"
+      label="Tìm theo ghi chú"
+      [value]="keyword()"
+      (ionInput)="keyword.set(text($event))"
+    ></ion-input>
+
+    @if (loadError()) {
+      <p role="alert">{{ loadError() }}</p>
+      <ion-button fill="outline" style="text-transform: none" (click)="load()">Thử lại</ion-button>
+    }
+
+    <ion-list>
+      @for (item of visible(); track item.id) {
+        <ion-item data-testid="expense-item">
+          <ion-label class="ion-text-wrap">
+            <h3>{{ item.note || jarName(item.jarId) }}</h3>
+            <p>
+              {{ item.date | dayMonth }} · {{ jarName(item.jarId) }}
+              @if (item.borrowTransferId) {
+                · {{ messages.borrowJarLabel }}
+              }
+            </p>
+          </ion-label>
+          <ion-label slot="end">{{ item.amount | vnd }}</ion-label>
+        </ion-item>
+      }
+    </ion-list>
+
+    @if (cursor()) {
+      @if (keyword() && !visible().length) {
+        <p>{{ messages.loadMoreToSearch }}</p>
+      }
+      <ion-button
+        expand="block"
+        fill="outline"
+        style="text-transform: none"
+        [disabled]="loading()"
+        (click)="load(true)"
+      >
+        Tải thêm
+      </ion-button>
+    }
+  }
+</ion-content>
