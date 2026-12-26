@@ -137,7 +137,7 @@
 
   <ion-list>
     @for (item of visible(); track item.id) {
-      <ion-item data-testid="income-item">
+      <ion-item [attr.data-testid]="'income-item-' + item.id">
         <ion-label class="ion-text-wrap">
           <h3>{{ item.source }}</h3>
           <p>

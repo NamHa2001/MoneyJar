@@ -10,10 +10,15 @@ import { IonButton, IonModal } from '@ionic/angular';
         <div class="sheet ion-padding">
           <h2>{{ heading() }}</h2>
           <p>{{ message() }}</p>
-          <ion-button expand="block" [color]="confirmColor()" (click)="confirm()">
+          <ion-button
+            expand="block"
+            [color]="confirmColor()"
+            data-testid="confirm-ok"
+            (click)="confirm()"
+          >
             {{ confirmText() }}
           </ion-button>
-          <ion-button expand="block" color="light" (click)="cancel()">
+          <ion-button expand="block" color="light" data-testid="confirm-cancel" (click)="cancel()">
             {{ cancelText() }}
           </ion-button>
         </div>
