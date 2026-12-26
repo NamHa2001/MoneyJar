@@ -85,6 +85,18 @@
 
   <h2>Lịch sử chuyển hũ</h2>
 
+  <ion-input
+    data-testid="transfer-month"
+    class="ion-margin-bottom"
+    fill="outline"
+    labelPlacement="stacked"
+    label="Tháng"
+    type="month"
+    [max]="currentMonth"
+    [value]="month()"
+    (ionChange)="selectMonth(text($event))"
+  ></ion-input>
+
   @if (loadError()) {
     <p role="alert" data-testid="load-error">{{ loadError() }}</p>
     <ion-button fill="outline" style="text-transform: none" (click)="load()">Thử lại</ion-button>

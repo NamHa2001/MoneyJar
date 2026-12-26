@@ -10,6 +10,7 @@ import {
   query,
   serverTimestamp,
   startAfter,
+  where,
 } from 'firebase/firestore';
 import { FIRESTORE } from '../core/firebase/firebase';
 import { jarDoc, jarsCol, transferDoc, transfersCol } from '../core/firebase/paths';
@@ -37,10 +38,11 @@ export class TransferService {
       .sort((a, b) => a.sortOrder - b.sortOrder);
   }
 
-  async history(uid: string, after: QueryDocumentSnapshot<Transfer> | null) {
+  async history(uid: string, monthKey: string, after: QueryDocumentSnapshot<Transfer> | null) {
     const snapshot = await getDocsFromServer(
       query(
         transfersCol(this.db, uid),
+        where('monthKey', '==', monthKey),
         orderBy('date', 'desc'),
         orderBy('createdAt', 'desc'),
         orderBy(documentId(), 'desc'),
@@ -54,7 +56,8 @@ export class TransferService {
     };
   }
 
-  save(uid: string, transferId: string, draft: TransferDraft): Promise<WriteResult<void>> {
+  // value là số tiền hũ nguồn còn thiếu, 0 là đã chuyển xong
+  save(uid: string, transferId: string, draft: TransferDraft): Promise<WriteResult<number>> {
     const amount = draft.amount ?? 0;
     const note = draft.note.trim();
 
@@ -62,14 +65,14 @@ export class TransferService {
       const cycle = await readCycle(tx, this.db, uid, new Date());
       const ref = transferDoc(this.db, uid, transferId);
       // Lần gửi trước đã ghi rồi thì không chuyển lần nữa
-      if ((await tx.get(ref)).exists()) return;
+      if ((await tx.get(ref)).exists()) return 0;
 
       const from = cycle.jars.find((jar) => jar.id === draft.fromJarId);
       const to = cycle.jars.find((jar) => jar.id === draft.toJarId);
       if (!from?.data.isActive || !to?.data.isActive || from.id === to.id) {
         throw new Error('Hũ không hợp lệ');
       }
-      if (amount <= 0 || from.data.balance < amount) throw new Error('Hũ nguồn không đủ tiền');
+      if (from.data.balance < amount) return amount - from.data.balance;
 
       writeRollover(tx, this.db, uid, cycle);
       tx.set(ref, {
@@ -92,6 +95,7 @@ export class TransferService {
         availableBudget: to.data.availableBudget + amount,
         hasHistory: true,
       });
+      return 0;
     });
   }
 }
