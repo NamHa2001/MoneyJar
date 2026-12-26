@@ -5,12 +5,17 @@ import {
   RouterStateSnapshot,
   provideRouter,
 } from '@angular/router';
+import { ToastController } from '@ionic/angular';
 import { FIREBASE_AUTH } from '../firebase/firebase';
+import { MESSAGES } from '../messages';
 import { authGuard } from './auth-guard';
 import { AuthService } from './auth-service';
 
 describe('authGuard', () => {
-  async function run(currentUser: object | null, profileFails = false) {
+  let shown: string[] = [];
+
+  async function run(currentUser: object | null, errorCode?: string) {
+    shown = [];
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -19,18 +24,28 @@ describe('authGuard', () => {
           provide: AuthService,
           useValue: {
             ensureProfile: async () => {
-              if (profileFails) {
-                throw new Error('lỗi ghi hồ sơ');
+              if (errorCode) {
+                throw { code: errorCode };
               }
             },
+          },
+        },
+        {
+          provide: ToastController,
+          useValue: {
+            create: async ({ message }: { message: string }) => ({
+              present: async () => shown.push(message),
+            }),
           },
         },
       ],
     });
     const result = await TestBed.runInInjectionContext(() =>
-      authGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
+      authGuard({} as ActivatedRouteSnapshot, { url: '/home' } as RouterStateSnapshot),
     );
-    return result === true ? true : TestBed.inject(Router).serializeUrl(result as never);
+    return typeof result === 'boolean'
+      ? result
+      : TestBed.inject(Router).serializeUrl(result as never);
   }
 
   it('chưa đăng nhập thì về trang đăng nhập', async () => {
@@ -41,7 +56,12 @@ describe('authGuard', () => {
     expect(await run({ uid: 'u1' })).toBe(true);
   });
 
-  it('không tạo được hồ sơ thì không cho vào', async () => {
-    expect(await run({ uid: 'u1' }, true)).toBe('/login');
+  it('mất mạng thì không về /login, chỉ báo cần kết nối', async () => {
+    expect(await run({ uid: 'u1' }, 'unavailable')).toBe(false);
+    expect(shown).toEqual([MESSAGES.networkRequired]);
+  });
+
+  it('tạo hồ sơ lỗi thì về trang đăng nhập', async () => {
+    expect(await run({ uid: 'u1' }, 'moneyjar/profile-create-failed')).toBe('/login');
   });
 });

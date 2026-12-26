@@ -18,11 +18,13 @@ import { userDoc } from '../firebase/paths';
 import { toProfileError } from './auth-error';
 import { isValidDisplayName } from './display-name';
 import { buildNewProfile } from './new-profile';
+import { ProfileCheck } from './profile-check';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly auth = inject(FIREBASE_AUTH);
   private readonly db = inject(FIRESTORE);
+  private readonly profileCheck = new ProfileCheck();
 
   get currentUser(): User | null {
     return this.auth.currentUser;
@@ -74,26 +76,31 @@ export class AuthService {
   }
 
   logout(): Promise<void> {
+    this.profileCheck.reset();
     return signOut(this.auth);
   }
 
   // Chỉ tạo hồ sơ còn thiếu, không ghi đè hồ sơ đã có
   // TODO: chuyển sang runWrite khi WP-02 xong
-  async ensureProfile(user: User): Promise<void> {
-    const ref = userDoc(this.db, user.uid);
-    try {
-      await runTransaction(this.db, async (transaction) => {
-        const snapshot = await transaction.get(ref);
-        if (!snapshot.exists()) {
-          transaction.set(ref, buildNewProfile(user.displayName, user.email ?? '', new Date()));
-        }
-      });
-    } catch (error) {
-      throw toProfileError(error);
-    }
+  ensureProfile(user: User): Promise<void> {
+    return this.profileCheck.run(user.uid, async () => {
+      const ref = userDoc(this.db, user.uid);
+      try {
+        await runTransaction(this.db, async (transaction) => {
+          const snapshot = await transaction.get(ref);
+          if (!snapshot.exists()) {
+            transaction.set(ref, buildNewProfile(user.displayName, user.email ?? '', new Date()));
+          }
+        });
+      } catch (error) {
+        throw toProfileError(error);
+      }
+    });
   }
 
+  // Gọi ở mỗi lần đăng nhập
   private applyRemember(remember: boolean): Promise<void> {
+    this.profileCheck.reset();
     const persistence = remember ? browserLocalPersistence : browserSessionPersistence;
     return setPersistence(this.auth, persistence);
   }

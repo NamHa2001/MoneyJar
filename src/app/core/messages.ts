@@ -36,6 +36,10 @@ export const MESSAGES = {
   noTemplates: 'Chưa có mẫu, bạn có thể tự tạo hũ',
   jarsUsed: (count: number) => `Đã dùng ${count}/50 hũ`,
 
+  // Ghi thu (SRS 7.2, NFR-04)
+  incomeSourceRequired: 'Hãy nhập nguồn thu',
+  invalidAmount: 'Số tiền phải từ 1 đến 999.999.999 ₫',
+
   // Chi tiêu và mượn hũ (SRS 7.3)
   noSingleJarEnough: 'Không có hũ nào đủ tiền một mình',
 
@@ -44,6 +48,8 @@ export const MESSAGES = {
 
   // Ghi dữ liệu (SRS 7.4.1, A.1)
   saveFailed: 'Không thể lưu, vui lòng thử lại',
+  loadFailed: 'Không thể tải dữ liệu, vui lòng thử lại',
+  unknownResult: 'Chưa rõ kết quả lưu. Hãy tải lại dữ liệu và kiểm tra trước khi nhập lại',
 
   // Cảnh báo và dự báo (SRS 7.6)
   notEnoughDataToForecast: 'Chưa đủ dữ liệu để dự báo',
