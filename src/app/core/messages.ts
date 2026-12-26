@@ -59,6 +59,11 @@ export const MESSAGES = {
 
   // Ghi dữ liệu (SRS 7.4.1, A.1)
   writeSuccess: 'Đã lưu thành công',
+  newDateHeading: 'Xác nhận ngày mới',
+  newDateMessage: (day: string) =>
+    `Ngày đã chọn thuộc tháng cũ. Ghi với ngày hôm nay ${day.split('-').reverse().join('/')}?`,
+  newDateConfirmLabel: 'Xác nhận',
+  newDateCancelLabel: 'Hủy',
   saveFailed: 'Không thể lưu, vui lòng thử lại',
   loadFailed: 'Không thể tải dữ liệu, vui lòng thử lại',
   unknownResult: 'Chưa rõ kết quả lưu. Hãy tải lại dữ liệu và kiểm tra trước khi nhập lại',

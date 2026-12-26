@@ -200,4 +200,14 @@
     (confirmed)="remove()"
     (cancelled)="removing.set(null)"
   />
+  <app-confirm-sheet
+    [heading]="messages.newDateHeading"
+    [message]="messages.newDateMessage(newDate())"
+    [confirmText]="messages.newDateConfirmLabel"
+    [cancelText]="messages.newDateCancelLabel"
+    confirmTestId="new-date-confirm"
+    [isOpen]="!!newDate()"
+    (confirmed)="confirmNewDate()"
+    (cancelled)="newDate.set('')"
+  />
 </ion-content>

@@ -13,7 +13,7 @@ import { IonButton, IonModal } from '@ionic/angular';
           <ion-button
             expand="block"
             [color]="confirmColor()"
-            data-testid="confirm-ok"
+            [attr.data-testid]="confirmTestId()"
             (click)="confirm()"
           >
             {{ confirmText() }}
@@ -48,6 +48,7 @@ export class ConfirmSheet {
   readonly confirmText = input.required<string>();
   readonly cancelText = input.required<string>();
   readonly confirmColor = input('primary');
+  readonly confirmTestId = input('confirm-ok');
   readonly confirmed = output<void>();
   readonly cancelled = output<void>();
 

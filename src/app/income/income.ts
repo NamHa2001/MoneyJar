@@ -62,6 +62,7 @@ export class IncomePage {
   readonly busy = signal(false);
   readonly error = signal('');
   readonly success = signal('');
+  readonly newDate = signal('');
 
   readonly currentMonth = this.today.slice(0, 7);
   readonly month = signal(this.currentMonth);
@@ -138,8 +139,23 @@ export class IncomePage {
     }
   }
 
+  // Ngày thuộc tháng cũ thì chưa ghi, hỏi lại với ngày hôm nay (SRS 7.4.4)
+  private askNewDate(): boolean {
+    const today = vietnamDayKey(new Date());
+    if (!this.date() || this.date().slice(0, 7) >= today.slice(0, 7)) return false;
+    this.newDate.set(today);
+    return true;
+  }
+
+  confirmNewDate(): void {
+    this.date.set(this.newDate());
+    void this.save();
+  }
+
   async save(): Promise<void> {
     this.success.set('');
+    this.newDate.set('');
+    if (!this.busy() && this.askNewDate()) return;
     const uid = this.authService.currentUser?.uid;
     if (!uid || this.busy()) return;
 
@@ -184,6 +200,7 @@ export class IncomePage {
               ? MESSAGES.unknownResult
               : MESSAGES.saveFailed,
         );
+        if (result.status === 'failed' && this.askNewDate()) this.error.set('');
       }
     } catch {
       this.error.set(MESSAGES.saveFailed);
