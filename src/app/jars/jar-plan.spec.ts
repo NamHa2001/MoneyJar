@@ -1,5 +1,13 @@
 import { MESSAGES } from '../core/messages';
-import { JarDraft, JarPlan, canSavePlan, nextSortOrder, removeJar, sortJars } from './jar-plan';
+import {
+  JarDraft,
+  JarPlan,
+  appendJar,
+  canSavePlan,
+  nextSortOrder,
+  removeJar,
+  sortJars,
+} from './jar-plan';
 
 const jar = (id: string, patch: Partial<JarDraft> = {}): JarDraft => ({
   id,
@@ -59,5 +67,20 @@ describe('kế hoạch hũ', () => {
     expect(sortJars(jars).map((j) => j.id)).toEqual(['c', 'a', 'b']);
     expect(nextSortOrder(jars)).toBe(2);
     expect(nextSortOrder([])).toBe(0);
+  });
+
+  it('sortOrder chạm 999 thì đánh lại số cả danh sách rồi mới thêm hũ', () => {
+    const jars = [jar('b', { sortOrder: 999 }), jar('a', { sortOrder: 5 })];
+    const result = appendJar(jars, jar('c', { isNew: true }));
+    expect(result.map((j) => [j.id, j.sortOrder])).toEqual([
+      ['a', 0],
+      ['b', 1],
+      ['c', 2],
+    ]);
+  });
+
+  it('chưa chạm 999 thì giữ nguyên số cũ', () => {
+    const result = appendJar([jar('a', { sortOrder: 5 })], jar('b', { isNew: true }));
+    expect(result.map((j) => j.sortOrder)).toEqual([5, 6]);
   });
 });

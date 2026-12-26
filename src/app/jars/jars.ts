@@ -23,6 +23,7 @@ import {
   JarDraft,
   JarPlan,
   PlanError,
+  appendJar,
   canSavePlan,
   isValidJar,
   nextSortOrder,
@@ -32,9 +33,6 @@ import {
 import { JarService } from './jar.service';
 
 const COLORS = ['#F97316', '#2563EB', '#0D9488', '#7C3AED', '#DB2777', '#64748B'];
-
-// TODO: chờ Nam thêm chuỗi này vào core/messages.ts (NFR-05)
-const UNKNOWN_RESULT = 'Chưa rõ kết quả lưu, hãy kiểm tra lại kế hoạch hũ vừa tải';
 
 @Component({
   selector: 'app-jars',
@@ -128,7 +126,7 @@ export class JarsPage implements OnInit {
       this.dirty.set(false);
       if (plan.drafts.length === 0) this.templates.set(await this.service.loadTemplates());
     } catch {
-      this.notice.set(MESSAGES.authFailed);
+      this.notice.set(MESSAGES.loadFailed);
     }
   }
 
@@ -168,7 +166,7 @@ export class JarsPage implements OnInit {
       const exists = plan.drafts.some((j) => j.id === jar.id);
       const drafts = exists
         ? plan.drafts.map((j) => (j.id === jar.id ? jar : j))
-        : [...plan.drafts, jar];
+        : appendJar(plan.drafts, jar);
       return { ...plan, drafts };
     });
     this.dirty.set(true);
@@ -231,7 +229,7 @@ export class JarsPage implements OnInit {
       else if (result.status === 'failed') this.notice.set(MESSAGES.saveFailed);
       else {
         await this.reload();
-        this.notice.set(UNKNOWN_RESULT);
+        this.notice.set(MESSAGES.unknownResult);
       }
     } catch (error) {
       this.showError(error);

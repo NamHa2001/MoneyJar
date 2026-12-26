@@ -65,11 +65,10 @@ export class JarService {
       for (const id of plan.removedIds) tx.delete(jarDoc(this.db, uid, id));
       for (const draft of plan.drafts) {
         const { id, isNew, name, allocationPercent, color, icon, isActive, sortOrder } = draft;
-        const edited = { name: name.trim(), allocationPercent, color, icon, isActive };
+        const edited = { name: name.trim(), allocationPercent, color, icon, isActive, sortOrder };
         if (isNew) {
           tx.set(jarDoc(this.db, uid, id), {
             ...edited,
-            sortOrder,
             balance: 0,
             availableBudget: 0,
             hasHistory: false,

@@ -37,6 +37,15 @@ export function nextSortOrder(jars: readonly { sortOrder: number }[]): number {
   return Math.min(MAX_SORT_ORDER, Math.max(-1, ...jars.map((j) => j.sortOrder)) + 1);
 }
 
+// Thêm hũ mới vào cuối. Hết số (999) thì đánh lại số cả danh sách từ 0 rồi mới thêm.
+export function appendJar(drafts: readonly JarDraft[], jar: JarDraft): JarDraft[] {
+  if (drafts.every((j) => j.sortOrder < MAX_SORT_ORDER)) {
+    return [...drafts, { ...jar, sortOrder: nextSortOrder(drafts) }];
+  }
+  const renumbered = sortJars(drafts).map((j, sortOrder) => ({ ...j, sortOrder }));
+  return [...renumbered, { ...jar, sortOrder: renumbered.length }];
+}
+
 export function totalPercent(jars: readonly JarDraft[]): number {
   return jars.filter((j) => j.isActive).reduce((sum, j) => sum + j.allocationPercent, 0);
 }
