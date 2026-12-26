@@ -49,8 +49,42 @@
     (ionInput)="note.set(text($event))"
   ></ion-input>
 
+  @if (table().length) {
+    <h2>{{ messages.allocationHeading }}</h2>
+    <ion-list>
+      @for (item of table(); track item.jarId) {
+        <ion-item>
+          <ion-label class="ion-text-wrap">{{ item.name }}</ion-label>
+          <ion-label slot="end" [attr.data-testid]="'allocation-' + item.jarId">
+            {{ item.amount | vnd }}
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+    <ion-button
+      data-testid="allocation-confirm"
+      expand="block"
+      [disabled]="busy()"
+      (click)="save(true)"
+    >
+      {{ messages.allocationConfirmLabel }}
+    </ion-button>
+    <ion-button expand="block" fill="outline" (click)="table.set([])">
+      {{ messages.allocationCancelLabel }}
+    </ion-button>
+  }
+
   @if (error()) {
-    <p role="alert" data-testid="form-error">{{ error() }}</p>
+    <p
+      role="alert"
+      [attr.data-testid]="error() === messages.unknownResult ? 'unknown-result' : 'form-error'"
+    >
+      {{ error() }}
+    </p>
+  }
+
+  @if (success()) {
+    <p role="status" data-testid="write-success">{{ success() }}</p>
   }
 
   <ion-button
@@ -137,7 +171,7 @@
 
   <ion-list>
     @for (item of visible(); track item.id) {
-      <ion-item data-testid="income-item">
+      <ion-item [attr.data-testid]="'income-item-' + item.id">
         <ion-label class="ion-text-wrap">
           <h3>{{ item.source }}</h3>
           <p>
@@ -170,7 +204,7 @@
       <p>{{ loadMoreHint }}</p>
     }
     <ion-button
-      data-testid="income-more"
+      data-testid="load-more"
       expand="block"
       fill="outline"
       style="text-transform: none"
@@ -190,5 +224,15 @@
     [isOpen]="!!removing()"
     (confirmed)="remove()"
     (cancelled)="removing.set(null)"
+  />
+  <app-confirm-sheet
+    [heading]="messages.newDateHeading"
+    [message]="messages.newDateMessage(newDate())"
+    [confirmText]="messages.newDateConfirmLabel"
+    [cancelText]="messages.newDateCancelLabel"
+    confirmTestId="new-date-confirm"
+    [isOpen]="!!newDate()"
+    (confirmed)="confirmNewDate()"
+    (cancelled)="newDate.set('')"
   />
 </ion-content>

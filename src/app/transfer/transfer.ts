@@ -69,6 +69,8 @@ export class TransferPage {
   readonly note = signal('');
   readonly busy = signal(false);
   readonly error = signal('');
+  readonly success = signal('');
+  readonly newDate = signal('');
 
   readonly month = signal(this.currentMonth);
   readonly jars = signal<(Jar & { id: string })[]>([]);
@@ -124,7 +126,23 @@ export class TransferPage {
     }
   }
 
+  // Ngày thuộc tháng cũ thì chưa ghi, hỏi lại với ngày hôm nay (SRS 7.4.4)
+  private askNewDate(): boolean {
+    const today = vietnamDayKey(new Date());
+    if (!this.date() || this.date().slice(0, 7) >= today.slice(0, 7)) return false;
+    this.newDate.set(today);
+    return true;
+  }
+
+  confirmNewDate(): void {
+    this.date.set(this.newDate());
+    void this.save();
+  }
+
   async save(): Promise<void> {
+    this.success.set('');
+    this.newDate.set('');
+    if (!this.busy() && this.askNewDate()) return;
     const uid = this.authService.currentUser?.uid;
     if (!uid || this.busy()) return;
 
@@ -161,11 +179,13 @@ export class TransferPage {
           failed: MESSAGES.saveFailed,
         };
         this.error.set(messages[result.status]);
+        if (result.status === 'failed' && this.askNewDate()) this.error.set('');
       } else if (result.value > 0) {
         this.error.set(MESSAGES.notEnoughInJar(new VndPipe().transform(result.value)));
         void this.load();
       } else {
         this.pending = null;
+        this.success.set(MESSAGES.writeSuccess);
         this.amount.set(null);
         this.note.set('');
         await this.load();

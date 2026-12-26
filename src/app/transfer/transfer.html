@@ -70,7 +70,16 @@
   ></ion-input>
 
   @if (error()) {
-    <p role="alert" data-testid="form-error">{{ error() }}</p>
+    <p
+      role="alert"
+      [attr.data-testid]="error() === messages.unknownResult ? 'unknown-result' : 'form-error'"
+    >
+      {{ error() }}
+    </p>
+  }
+
+  @if (success()) {
+    <p role="status" data-testid="write-success">{{ success() }}</p>
   }
 
   <ion-button
@@ -125,7 +134,7 @@
 
   <ion-list>
     @for (item of items(); track item.id) {
-      <ion-item data-testid="transfer-item">
+      <ion-item [attr.data-testid]="'transfer-item-' + item.id">
         <ion-label class="ion-text-wrap">
           <h3>{{ jarName(item.fromJarId) }} → {{ jarName(item.toJarId) }}</h3>
           <p>
@@ -157,7 +166,13 @@
   </ion-list>
 
   @if (cursor()) {
-    <ion-button expand="block" fill="outline" style="text-transform: none" (click)="load(true)">
+    <ion-button
+      expand="block"
+      fill="outline"
+      style="text-transform: none"
+      data-testid="load-more"
+      (click)="load(true)"
+    >
       Tải thêm
     </ion-button>
   }
@@ -171,5 +186,15 @@
     [isOpen]="!!removing()"
     (confirmed)="remove()"
     (cancelled)="removing.set(null)"
+  />
+  <app-confirm-sheet
+    [heading]="messages.newDateHeading"
+    [message]="messages.newDateMessage(newDate())"
+    [confirmText]="messages.newDateConfirmLabel"
+    [cancelText]="messages.newDateCancelLabel"
+    confirmTestId="new-date-confirm"
+    [isOpen]="!!newDate()"
+    (confirmed)="confirmNewDate()"
+    (cancelled)="newDate.set('')"
   />
 </ion-content>

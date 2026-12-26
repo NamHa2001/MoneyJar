@@ -72,6 +72,8 @@ export class ExpensePage {
   readonly note = signal('');
   readonly busy = signal(false);
   readonly error = signal('');
+  readonly success = signal('');
+  readonly newDate = signal('');
   readonly short = signal<Short | null>(null);
   readonly sourceId = signal('');
 
@@ -173,7 +175,23 @@ export class ExpensePage {
     void this.router.navigateByUrl('/transfer');
   }
 
+  // Ngày thuộc tháng cũ thì chưa ghi, hỏi lại với ngày hôm nay (SRS 7.4.4)
+  private askNewDate(): boolean {
+    const today = vietnamDayKey(new Date());
+    if (!this.date() || this.date().slice(0, 7) >= today.slice(0, 7)) return false;
+    this.newDate.set(today);
+    return true;
+  }
+
+  confirmNewDate(): void {
+    this.date.set(this.newDate());
+    void this.save();
+  }
+
   async save(): Promise<void> {
+    this.success.set('');
+    this.newDate.set('');
+    if (!this.busy() && this.askNewDate()) return;
     const uid = this.authService.currentUser?.uid;
     if (!uid || this.busy()) return;
 
@@ -218,12 +236,14 @@ export class ExpensePage {
           failed: MESSAGES.saveFailed,
         };
         this.error.set(messages[result.status]);
+        if (result.status === 'failed' && this.askNewDate()) this.error.set('');
       } else if (result.value.kind === 'short') {
         this.short.set(result.value);
         void this.load();
         this.sourceId.set('');
       } else {
         this.pending = null;
+        this.success.set(MESSAGES.writeSuccess);
         this.cancelBorrow();
         this.amount.set(null);
         this.note.set('');

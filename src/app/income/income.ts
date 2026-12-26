@@ -15,6 +15,7 @@ import { AuthService } from '../core/auth/auth-service';
 import { DeleteService, Shortfall } from '../core/delete/delete.service';
 import { runDelete } from '../core/delete/run-delete';
 import { MESSAGES } from '../core/messages';
+import { NetworkStatus } from '../core/network/network-status';
 import { NOTE_MAX_LENGTH, SOURCE_MAX_LENGTH } from '../core/models/limits';
 import { Income } from '../core/models';
 import { vietnamDayKey } from '../core/time/date';
@@ -24,7 +25,7 @@ import { DayMonthPipe } from '../shared/pipes/day-month.pipe';
 import { VndPipe } from '../shared/pipes/vnd.pipe';
 import { IncomeDraft, invalidField } from './income-draft';
 import { searchIncomes } from './income-search';
-import { IncomeService } from './income.service';
+import { AllocationRow, IncomeService } from './income.service';
 
 @Component({
   selector: 'app-income',
@@ -49,6 +50,7 @@ export class IncomePage {
   private readonly authService = inject(AuthService);
   private readonly incomeService = inject(IncomeService);
   private readonly deleteService = inject(DeleteService);
+  private readonly network = inject(NetworkStatus);
 
   readonly sourceMax = SOURCE_MAX_LENGTH;
   readonly noteMax = NOTE_MAX_LENGTH;
@@ -61,6 +63,10 @@ export class IncomePage {
   readonly note = signal('');
   readonly busy = signal(false);
   readonly error = signal('');
+  readonly success = signal('');
+  readonly newDate = signal('');
+  readonly table = signal<AllocationRow[]>([]);
+  private tableKey = '';
 
   readonly currentMonth = this.today.slice(0, 7);
   readonly month = signal(this.currentMonth);
@@ -137,7 +143,23 @@ export class IncomePage {
     }
   }
 
-  async save(): Promise<void> {
+  // Ngày thuộc tháng cũ thì chưa ghi, hỏi lại với ngày hôm nay (SRS 7.4.4)
+  private askNewDate(): boolean {
+    const today = vietnamDayKey(new Date());
+    if (!this.date() || this.date().slice(0, 7) >= today.slice(0, 7)) return false;
+    this.newDate.set(today);
+    return true;
+  }
+
+  confirmNewDate(): void {
+    this.date.set(this.newDate());
+    void this.save();
+  }
+
+  async save(confirmed = false): Promise<void> {
+    this.success.set('');
+    this.newDate.set('');
+    if (!this.busy() && this.askNewDate()) return;
     const uid = this.authService.currentUser?.uid;
     if (!uid || this.busy()) return;
 
@@ -162,18 +184,35 @@ export class IncomePage {
     this.busy.set(true);
     try {
       const key = JSON.stringify(draft);
+      // Chưa xác nhận hoặc form đã đổi thì chỉ hiện bảng, chưa ghi
+      if (!confirmed || this.tableKey !== key) {
+        // preview đọc máy chủ nên phải báo mất mạng trước
+        if (!this.network.online()) {
+          this.error.set(MESSAGES.networkRequired);
+          return;
+        }
+        this.table.set(await this.incomeService.preview(uid, draft.amount!));
+        this.tableKey = key;
+        return;
+      }
       if (this.pending?.key !== key) {
         this.pending = { key, id: this.incomeService.newIncomeId(uid) };
       }
-      const result = await this.incomeService.save(uid, this.pending.id, draft);
+      const result = await this.incomeService.save(uid, this.pending.id, draft, this.table());
 
-      if (result.status === 'success') {
+      if (result.status === 'success' && result.value) {
+        this.table.set(result.value);
+        this.error.set(MESSAGES.allocationChanged);
+      } else if (result.status === 'success') {
+        this.table.set([]);
         this.pending = null;
+        this.success.set(MESSAGES.writeSuccess);
         this.source.set('');
         this.amount.set(null);
         this.note.set('');
         void this.load();
       } else {
+        this.table.set([]);
         this.error.set(
           result.status === 'offline'
             ? MESSAGES.networkRequired
@@ -181,6 +220,7 @@ export class IncomePage {
               ? MESSAGES.unknownResult
               : MESSAGES.saveFailed,
         );
+        if (result.status === 'failed' && this.askNewDate()) this.error.set('');
       }
     } catch {
       this.error.set(MESSAGES.saveFailed);

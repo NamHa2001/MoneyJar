@@ -8,7 +8,7 @@
   @if (short(); as info) {
     <p>Khoản chi: {{ amount() | vnd }} ({{ jarName(jarId()) }})</p>
     <p>
-      <strong>Số tiền cần mượn: {{ info.missing | vnd }}</strong>
+      <strong data-testid="borrow-amount">Số tiền cần mượn: {{ info.missing | vnd }}</strong>
     </p>
 
     @if (info.sources.length) {
@@ -28,7 +28,7 @@
         }
       </ion-select>
       <ion-button
-        data-testid="borrow-submit"
+        data-testid="borrow-confirm"
         expand="block"
         style="text-transform: none"
         [disabled]="busy() || !sourceId()"
@@ -40,6 +40,7 @@
         expand="block"
         fill="outline"
         style="text-transform: none"
+        data-testid="borrow-cancel"
         (click)="declineBorrow()"
       >
         Không mượn
@@ -114,7 +115,12 @@
     ></ion-input>
 
     @if (error()) {
-      <p role="alert" data-testid="form-error">{{ error() }}</p>
+      <p
+        role="alert"
+        [attr.data-testid]="error() === messages.unknownResult ? 'unknown-result' : 'form-error'"
+      >
+        {{ error() }}
+      </p>
     }
 
     <ion-button
@@ -127,6 +133,10 @@
       Lưu khoản chi
     </ion-button>
 
+    @if (success()) {
+      <p role="status" data-testid="write-success">{{ success() }}</p>
+    }
+
     <h2>Lịch sử chi</h2>
 
     <ion-input
@@ -134,6 +144,7 @@
       fill="outline"
       labelPlacement="stacked"
       label="Tháng"
+      data-testid="month-filter"
       type="month"
       [max]="currentMonth"
       [value]="month()"
@@ -144,6 +155,7 @@
       class="ion-margin-bottom"
       fill="outline"
       labelPlacement="stacked"
+      data-testid="history-from"
       label="Từ ngày"
       type="date"
       [value]="from()"
@@ -154,6 +166,7 @@
       class="ion-margin-bottom"
       fill="outline"
       labelPlacement="stacked"
+      data-testid="history-to"
       label="Đến ngày"
       type="date"
       [value]="to()"
@@ -164,6 +177,7 @@
       class="ion-margin-bottom"
       fill="outline"
       labelPlacement="stacked"
+      data-testid="history-jar"
       label="Lọc theo hũ"
       [value]="jarFilter()"
       (ionChange)="jarFilter.set(text($event)); load()"
@@ -178,6 +192,7 @@
       class="ion-margin-bottom"
       fill="outline"
       labelPlacement="stacked"
+      data-testid="history-search"
       label="Tìm theo ghi chú"
       [value]="keyword()"
       (ionInput)="keyword.set(text($event))"
@@ -211,7 +226,7 @@
 
     <ion-list>
       @for (item of visible(); track item.id) {
-        <ion-item data-testid="expense-item">
+        <ion-item [attr.data-testid]="'expense-item-' + item.id">
           <ion-label class="ion-text-wrap">
             <h3>{{ item.note || jarName(item.jarId) }}</h3>
             <p>
@@ -248,6 +263,7 @@
         fill="outline"
         style="text-transform: none"
         [disabled]="loading()"
+        data-testid="load-more"
         (click)="load(true)"
       >
         Tải thêm
@@ -268,5 +284,15 @@
     [isOpen]="!!removing()"
     (confirmed)="remove()"
     (cancelled)="removing.set(null)"
+  />
+  <app-confirm-sheet
+    [heading]="messages.newDateHeading"
+    [message]="messages.newDateMessage(newDate())"
+    [confirmText]="messages.newDateConfirmLabel"
+    [cancelText]="messages.newDateCancelLabel"
+    confirmTestId="new-date-confirm"
+    [isOpen]="!!newDate()"
+    (confirmed)="confirmNewDate()"
+    (cancelled)="newDate.set('')"
   />
 </ion-content>
