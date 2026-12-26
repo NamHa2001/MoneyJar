@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import {
   IonButton,
   IonContent,
@@ -72,7 +72,7 @@ const COLORS = ['#F97316', '#2563EB', '#0D9488', '#7C3AED', '#DB2777', '#64748B'
     }
   `,
 })
-export class JarsPage implements OnInit {
+export class JarsPage {
   private readonly auth = inject(FIREBASE_AUTH);
   private readonly service = inject(JarService);
   readonly network = inject(NetworkStatus);
@@ -109,10 +109,15 @@ export class JarsPage implements OnInit {
     registerJarIcons();
   }
 
-  async ngOnInit(): Promise<void> {
+  // Ionic giữ lại trang cũ nên tải lại mỗi lần vào trang, không dùng ngOnInit
+  async ionViewWillEnter(): Promise<void> {
     await this.auth.authStateReady();
-    this.uid = this.auth.currentUser?.uid ?? '';
-    if (this.uid) await this.reload();
+    const uid = this.auth.currentUser?.uid ?? '';
+    // Đang sửa dở thì giữ bản nháp, lúc lưu vẫn kiểm tra planVersion
+    if (!uid || (uid === this.uid && this.dirty())) return;
+    this.uid = uid;
+    this.notice.set('');
+    await this.reload();
   }
 
   async reload(): Promise<void> {

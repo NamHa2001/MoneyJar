@@ -1,13 +1,4 @@
-import {
-  Component,
-  ElementRef,
-  OnDestroy,
-  OnInit,
-  effect,
-  inject,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, ElementRef, OnDestroy, effect, inject, signal, viewChild } from '@angular/core';
 import {
   IonContent,
   IonHeader,
@@ -50,7 +41,7 @@ Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
   ],
   templateUrl: './analytics.html',
 })
-export class AnalyticsPage implements OnInit, OnDestroy {
+export class AnalyticsPage implements OnDestroy {
   private readonly auth = inject(FIREBASE_AUTH);
   private readonly service = inject(AnalyticsService);
   private readonly network = inject(NetworkStatus);
@@ -95,7 +86,8 @@ export class AnalyticsPage implements OnInit, OnDestroy {
     });
   }
 
-  ngOnInit(): Promise<void> {
+  // Ionic giữ lại trang cũ nên tải lại mỗi lần vào trang, không dùng ngOnInit
+  ionViewWillEnter(): Promise<void> {
     return this.load(this.month());
   }
 

@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { IonButton, IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
 import { FIREBASE_AUTH } from '../core/firebase/firebase';
@@ -28,7 +28,7 @@ import { VndPipe } from '../shared/pipes/vnd.pipe';
   ],
   templateUrl: './dashboard.html',
 })
-export class DashboardPage implements OnInit {
+export class DashboardPage {
   private readonly auth = inject(FIREBASE_AUTH);
   private readonly service = inject(JarService);
   private readonly network = inject(NetworkStatus);
@@ -39,7 +39,9 @@ export class DashboardPage implements OnInit {
   readonly total = computed(() => (this.jars() ?? []).reduce((sum, j) => sum + j.balance, 0));
   readonly status = jarStatus;
 
-  async ngOnInit(): Promise<void> {
+  // Ionic giữ lại trang cũ nên tải lại mỗi lần vào trang, không dùng ngOnInit
+  async ionViewWillEnter(): Promise<void> {
+    this.notice.set('');
     await this.auth.authStateReady();
     const uid = this.auth.currentUser?.uid;
     if (!uid) return;
