@@ -4,4 +4,60 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content></ion-content>
+<ion-content class="ion-padding">
+  @if (notice()) {
+    <app-notice-box [heading]="notice()" />
+  }
+
+  @if (stats(); as current) {
+    <ion-select label="Tháng" [value]="month()" (ionChange)="load($event.detail.value)">
+      @for (option of current.months; track option) {
+        <ion-select-option [value]="option">{{ label(option) }}</ion-select-option>
+      }
+    </ion-select>
+
+    @if (current.jars.length) {
+      <canvas #chart role="img" aria-label="Biểu đồ tổng chi theo hũ"></canvas>
+      <h2>Chi theo tuần</h2>
+      <canvas #weekChart role="img" aria-label="Biểu đồ chi theo tuần"></canvas>
+      <ion-list>
+        @for (jar of current.jars; track jar.id) {
+          <ion-item>
+            <ion-label>
+              <h2>
+                {{ jar.name }}
+                @if (jar.hidden) {
+                  ({{ messages.hiddenJarLabel }})
+                }
+              </h2>
+              <p>Đã chi: {{ jar.spent | vnd }}</p>
+              @if (jar.forecast; as forecast) {
+                @switch (forecast.kind) {
+                  @case ('empty') {
+                    <p>{{ messages.warningLabels.empty }}</p>
+                  }
+                  @case ('noData') {
+                    <p>{{ messages.notEnoughDataToForecast }}</p>
+                  }
+                  @case ('moreThanOneYear') {
+                    <p>Còn dùng được: {{ messages.moreThanOneYear }}</p>
+                  }
+                  @case ('days') {
+                    <p>
+                      Còn {{ forecast.daysRemaining }} ngày, đến {{ date(forecast) | dayMonth }}
+                    </p>
+                  }
+                }
+                @if (forecast.kind !== 'empty') {
+                  <p>Tối đa mỗi ngày: {{ jar.maxPerDay ?? 0 | vnd }}</p>
+                }
+              }
+            </ion-label>
+          </ion-item>
+        }
+      </ion-list>
+    } @else {
+      <p>Không có dữ liệu</p>
+    }
+  }
+</ion-content>
