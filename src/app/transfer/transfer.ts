@@ -17,7 +17,7 @@ import { AuthService } from '../core/auth/auth-service';
 import { MESSAGES } from '../core/messages';
 import { Jar, Transfer } from '../core/models';
 import { NOTE_MAX_LENGTH } from '../core/models/limits';
-import { vietnamDate } from '../income/income-draft';
+import { vietnamDayKey } from '../core/time/date';
 import { MoneyInput } from '../shared/components/money-input/money-input';
 import { DayMonthPipe } from '../shared/pipes/day-month.pipe';
 import { VndPipe } from '../shared/pipes/vnd.pipe';
@@ -49,7 +49,7 @@ export class TransferPage {
   private readonly service = inject(TransferService);
 
   readonly noteMax = NOTE_MAX_LENGTH;
-  readonly today = vietnamDate(new Date());
+  readonly today = vietnamDayKey(new Date());
   readonly monthStart = `${this.today.slice(0, 7)}-01`;
 
   readonly fromJarId = signal('');

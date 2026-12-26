@@ -3,6 +3,7 @@ import {
   QueryDocumentSnapshot,
   Timestamp,
   doc,
+  documentId,
   getDocsFromServer,
   limit,
   orderBy,
@@ -15,6 +16,7 @@ import { jarDoc, jarsCol, transferDoc, transfersCol } from '../core/firebase/pat
 import { Jar, Transfer } from '../core/models';
 import { PAGE_SIZE } from '../core/models/limits';
 import { readCycle, writeRollover } from '../core/month/cycle';
+import { vietnamStartOfDay } from '../core/time/date';
 import { WriteResult, WriteService } from '../core/write/write.service';
 import { TransferDraft } from './transfer-draft';
 
@@ -40,6 +42,8 @@ export class TransferService {
       query(
         transfersCol(this.db, uid),
         orderBy('date', 'desc'),
+        orderBy('createdAt', 'desc'),
+        orderBy(documentId(), 'desc'),
         ...(after ? [startAfter(after)] : []),
         limit(PAGE_SIZE),
       ),
@@ -73,7 +77,7 @@ export class TransferService {
         toJarId: to.id,
         amount,
         type: 'manual',
-        date: Timestamp.fromDate(new Date(`${draft.date}T00:00:00+07:00`)),
+        date: Timestamp.fromDate(vietnamStartOfDay(draft.date)),
         monthKey: draft.date.slice(0, 7),
         ...(note ? { note } : {}),
         createdAt: serverTimestamp(),

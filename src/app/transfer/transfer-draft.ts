@@ -1,5 +1,5 @@
 import { MAX_AMOUNT, MIN_AMOUNT } from '../core/models/limits';
-import { vietnamDate } from '../income/income-draft';
+import { isValidTransactionDay } from '../core/time/date';
 
 export interface TransferDraft {
   fromJarId: string;
@@ -12,7 +12,6 @@ export interface TransferDraft {
 
 export function isValidTransfer(draft: TransferDraft, now: Date): boolean {
   const { fromJarId, toJarId, amount, date } = draft;
-  const today = vietnamDate(now);
   return (
     !!fromJarId &&
     !!toJarId &&
@@ -20,8 +19,7 @@ export function isValidTransfer(draft: TransferDraft, now: Date): boolean {
     amount !== null &&
     amount >= MIN_AMOUNT &&
     amount <= MAX_AMOUNT &&
-    // Chỉ nhận ngày trong tháng hiện tại, không ở tương lai
-    date.slice(0, 7) === today.slice(0, 7) &&
-    date <= today
+    !!date &&
+    isValidTransactionDay(date, now)
   );
 }

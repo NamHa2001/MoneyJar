@@ -15,10 +15,11 @@ import { AuthService } from '../core/auth/auth-service';
 import { MESSAGES } from '../core/messages';
 import { NOTE_MAX_LENGTH, SOURCE_MAX_LENGTH } from '../core/models/limits';
 import { Income } from '../core/models';
+import { vietnamDayKey } from '../core/time/date';
 import { MoneyInput } from '../shared/components/money-input/money-input';
 import { DayMonthPipe } from '../shared/pipes/day-month.pipe';
 import { VndPipe } from '../shared/pipes/vnd.pipe';
-import { IncomeDraft, invalidField, vietnamDate } from './income-draft';
+import { IncomeDraft, invalidField } from './income-draft';
 import { searchIncomes } from './income-search';
 import { IncomeService } from './income.service';
 
@@ -46,7 +47,7 @@ export class IncomePage {
 
   readonly sourceMax = SOURCE_MAX_LENGTH;
   readonly noteMax = NOTE_MAX_LENGTH;
-  readonly today = vietnamDate(new Date());
+  readonly today = vietnamDayKey(new Date());
   readonly monthStart = `${this.today.slice(0, 7)}-01`;
 
   readonly source = signal('');
@@ -56,6 +57,8 @@ export class IncomePage {
   readonly busy = signal(false);
   readonly error = signal('');
 
+  readonly currentMonth = this.today.slice(0, 7);
+  readonly month = signal(this.currentMonth);
   readonly from = signal('');
   readonly to = signal('');
   readonly keyword = signal('');
@@ -81,6 +84,12 @@ export class IncomePage {
     void this.load();
   }
 
+  // Đổi tháng thì bỏ lọc ngày của tháng cũ
+  selectMonth(month: string): void {
+    this.month.set(month || this.currentMonth);
+    this.filter('', '');
+  }
+
   filter(from: string, to: string): void {
     this.from.set(from);
     this.to.set(to);
@@ -100,7 +109,13 @@ export class IncomePage {
     this.loadError.set('');
     this.loading.set(true);
     try {
-      const page = await this.incomeService.history(uid, this.from(), this.to(), after);
+      const page = await this.incomeService.history(
+        uid,
+        this.month(),
+        this.from(),
+        this.to(),
+        after,
+      );
       if (request !== this.request) return;
       this.items.update((items) => [...items, ...page.items]);
       this.cursor.set(page.cursor);
@@ -149,7 +164,11 @@ export class IncomePage {
         void this.load();
       } else {
         this.error.set(
-          result.status === 'offline' ? MESSAGES.networkRequired : MESSAGES.saveFailed,
+          result.status === 'offline'
+            ? MESSAGES.networkRequired
+            : result.status === 'unknown'
+              ? MESSAGES.unknownResult
+              : MESSAGES.saveFailed,
         );
       }
     } catch {
