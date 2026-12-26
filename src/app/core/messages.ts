@@ -36,6 +36,10 @@ export const MESSAGES = {
   noTemplates: 'Chưa có mẫu, bạn có thể tự tạo hũ',
   jarsUsed: (count: number) => `Đã dùng ${count}/50 hũ`,
 
+  // Ghi thu (SRS 7.2, NFR-04)
+  incomeSourceRequired: 'Hãy nhập nguồn thu',
+  invalidAmount: 'Số tiền phải từ 1 đến 999.999.999 ₫',
+
   // Chi tiêu và mượn hũ (SRS 7.3)
   noSingleJarEnough: 'Không có hũ nào đủ tiền một mình',
 
