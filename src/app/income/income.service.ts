@@ -14,10 +14,10 @@ import {
 } from 'firebase/firestore';
 import { allocateIncome } from '../core/logic/allocate-income';
 import { FIRESTORE } from '../core/firebase/firebase';
-import { incomeDoc, incomesCol, jarDoc } from '../core/firebase/paths';
-import { Income } from '../core/models';
+import { incomeDoc, incomesCol, jarDoc, jarsCol } from '../core/firebase/paths';
+import { Allocation, Income } from '../core/models';
 import { PAGE_SIZE } from '../core/models/limits';
-import { readCycle, writeRollover } from '../core/month/cycle';
+import { CycleJar, readCycle, writeRollover } from '../core/month/cycle';
 import { vietnamStartOfDay } from '../core/time/date';
 import { WriteResult, WriteService } from '../core/write/write.service';
 import { IncomeDraft } from './income-draft';
@@ -26,6 +26,19 @@ export interface IncomePageResult {
   items: (Income & { id: string })[];
   // Vị trí để tải trang sau, null là đã hết
   cursor: QueryDocumentSnapshot<Income> | null;
+}
+
+export interface AllocationRow extends Allocation {
+  name: string;
+}
+
+function allocationRows(total: number, jars: CycleJar[]): AllocationRow[] {
+  const active = jars.filter((jar) => jar.data.isActive);
+  const shares = allocateIncome(
+    total,
+    active.map((jar) => ({ jarId: jar.id, allocationPercent: jar.data.allocationPercent })),
+  );
+  return shares.map((share, index) => ({ ...share, name: active[index].data.name }));
 }
 
 function startOfDay(date: string): Timestamp {
@@ -69,23 +82,41 @@ export class IncomeService {
     };
   }
 
-  save(uid: string, incomeId: string, draft: IncomeDraft): Promise<WriteResult<void>> {
+  // Bảng phân bổ để người dùng xác nhận trước khi ghi (SRS 7.2)
+  async preview(uid: string, total: number): Promise<AllocationRow[]> {
+    const snapshot = await getDocsFromServer(jarsCol(this.db, uid));
+    const jars = snapshot.docs
+      .map((item) => ({ id: item.id, data: item.data() }))
+      .sort((a, b) => a.data.sortOrder - b.data.sortOrder);
+    return allocationRows(total, jars);
+  }
+
+  save(
+    uid: string,
+    incomeId: string,
+    draft: IncomeDraft,
+    confirmed?: Allocation[],
+  ): Promise<WriteResult<AllocationRow[] | undefined>> {
     const total = draft.amount ?? 0;
     const note = draft.note.trim();
 
-    return this.writer.runWrite(async (tx) => {
+    return this.writer.runWrite<AllocationRow[] | undefined>(async (tx) => {
       const cycle = await readCycle(tx, this.db, uid, new Date());
       const ref = incomeDoc(this.db, uid, incomeId);
       // Lần gửi trước đã ghi rồi thì không cộng tiền lần nữa
-      if ((await tx.get(ref)).exists()) return;
+      if ((await tx.get(ref)).exists()) return undefined;
 
       // Chỉ chia cho hũ đang hoạt động, kế hoạch chưa đủ 100% thì ném lỗi
-      const allocations = allocateIncome(
-        total,
-        cycle.jars
-          .filter((jar) => jar.data.isActive)
-          .map((jar) => ({ jarId: jar.id, allocationPercent: jar.data.allocationPercent })),
-      );
+      const rows = allocationRows(total, cycle.jars);
+      // Khác bảng đã xác nhận thì không ghi, trả bảng mới để xác nhận lại
+      if (
+        confirmed &&
+        (confirmed.length !== rows.length ||
+          rows.some((r) => !confirmed.some((c) => c.jarId === r.jarId && c.amount === r.amount)))
+      ) {
+        return rows;
+      }
+      const allocations = rows.map(({ jarId, amount }) => ({ jarId, amount }));
 
       writeRollover(tx, this.db, uid, cycle);
       tx.set(ref, {
@@ -106,6 +137,7 @@ export class IncomeService {
           hasHistory: true,
         });
       }
+      return undefined;
     });
   }
 }

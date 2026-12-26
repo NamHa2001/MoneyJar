@@ -24,7 +24,7 @@ import { DayMonthPipe } from '../shared/pipes/day-month.pipe';
 import { VndPipe } from '../shared/pipes/vnd.pipe';
 import { IncomeDraft, invalidField } from './income-draft';
 import { searchIncomes } from './income-search';
-import { IncomeService } from './income.service';
+import { AllocationRow, IncomeService } from './income.service';
 
 @Component({
   selector: 'app-income',
@@ -63,6 +63,8 @@ export class IncomePage {
   readonly error = signal('');
   readonly success = signal('');
   readonly newDate = signal('');
+  readonly table = signal<AllocationRow[]>([]);
+  private tableKey = '';
 
   readonly currentMonth = this.today.slice(0, 7);
   readonly month = signal(this.currentMonth);
@@ -152,7 +154,7 @@ export class IncomePage {
     void this.save();
   }
 
-  async save(): Promise<void> {
+  async save(confirmed = false): Promise<void> {
     this.success.set('');
     this.newDate.set('');
     if (!this.busy() && this.askNewDate()) return;
@@ -180,12 +182,22 @@ export class IncomePage {
     this.busy.set(true);
     try {
       const key = JSON.stringify(draft);
+      // Chưa xác nhận hoặc form đã đổi thì chỉ hiện bảng, chưa ghi
+      if (!confirmed || this.tableKey !== key) {
+        this.table.set(await this.incomeService.preview(uid, draft.amount!));
+        this.tableKey = key;
+        return;
+      }
       if (this.pending?.key !== key) {
         this.pending = { key, id: this.incomeService.newIncomeId(uid) };
       }
-      const result = await this.incomeService.save(uid, this.pending.id, draft);
+      const result = await this.incomeService.save(uid, this.pending.id, draft, this.table());
 
-      if (result.status === 'success') {
+      if (result.status === 'success' && result.value) {
+        this.table.set(result.value);
+        this.error.set(MESSAGES.allocationChanged);
+      } else if (result.status === 'success') {
+        this.table.set([]);
         this.pending = null;
         this.success.set(MESSAGES.writeSuccess);
         this.source.set('');
@@ -193,6 +205,7 @@ export class IncomePage {
         this.note.set('');
         void this.load();
       } else {
+        this.table.set([]);
         this.error.set(
           result.status === 'offline'
             ? MESSAGES.networkRequired

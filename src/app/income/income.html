@@ -49,6 +49,31 @@
     (ionInput)="note.set(text($event))"
   ></ion-input>
 
+  @if (table().length) {
+    <h2>{{ messages.allocationHeading }}</h2>
+    <ion-list>
+      @for (item of table(); track item.jarId) {
+        <ion-item>
+          <ion-label class="ion-text-wrap">{{ item.name }}</ion-label>
+          <ion-label slot="end" [attr.data-testid]="'allocation-' + item.jarId">
+            {{ item.amount | vnd }}
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+    <ion-button
+      data-testid="allocation-confirm"
+      expand="block"
+      [disabled]="busy()"
+      (click)="save(true)"
+    >
+      {{ messages.allocationConfirmLabel }}
+    </ion-button>
+    <ion-button expand="block" fill="outline" (click)="table.set([])">
+      {{ messages.allocationCancelLabel }}
+    </ion-button>
+  }
+
   @if (error()) {
     <p
       role="alert"
