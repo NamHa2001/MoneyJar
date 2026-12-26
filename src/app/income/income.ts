@@ -15,6 +15,7 @@ import { AuthService } from '../core/auth/auth-service';
 import { DeleteService, Shortfall } from '../core/delete/delete.service';
 import { runDelete } from '../core/delete/run-delete';
 import { MESSAGES } from '../core/messages';
+import { NetworkStatus } from '../core/network/network-status';
 import { NOTE_MAX_LENGTH, SOURCE_MAX_LENGTH } from '../core/models/limits';
 import { Income } from '../core/models';
 import { vietnamDayKey } from '../core/time/date';
@@ -49,6 +50,7 @@ export class IncomePage {
   private readonly authService = inject(AuthService);
   private readonly incomeService = inject(IncomeService);
   private readonly deleteService = inject(DeleteService);
+  private readonly network = inject(NetworkStatus);
 
   readonly sourceMax = SOURCE_MAX_LENGTH;
   readonly noteMax = NOTE_MAX_LENGTH;
@@ -184,6 +186,11 @@ export class IncomePage {
       const key = JSON.stringify(draft);
       // Chưa xác nhận hoặc form đã đổi thì chỉ hiện bảng, chưa ghi
       if (!confirmed || this.tableKey !== key) {
+        // preview đọc máy chủ nên phải báo mất mạng trước
+        if (!this.network.online()) {
+          this.error.set(MESSAGES.networkRequired);
+          return;
+        }
         this.table.set(await this.incomeService.preview(uid, draft.amount!));
         this.tableKey = key;
         return;
