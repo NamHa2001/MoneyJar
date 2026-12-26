@@ -1,6 +1,15 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { IonButton, IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
+import {
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonTitle,
+  IonToolbar,
+  NavController,
+} from '@ionic/angular';
+import { AuthService } from '../core/auth/auth-service';
 import { FIREBASE_AUTH } from '../core/firebase/firebase';
 import { jarStatus } from '../core/logic/jar-status';
 import { MESSAGES } from '../core/messages';
@@ -16,6 +25,7 @@ import { VndPipe } from '../shared/pipes/vnd.pipe';
   selector: 'app-dashboard',
   imports: [
     IonButton,
+    IonButtons,
     IonContent,
     IonHeader,
     IonTitle,
@@ -33,11 +43,19 @@ export class DashboardPage {
   private readonly service = inject(JarService);
   private readonly network = inject(NetworkStatus);
   readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
+  private readonly nav = inject(NavController);
 
   readonly jars = signal<JarDraft[] | null>(null);
   readonly notice = signal('');
   readonly total = computed(() => (this.jars() ?? []).reduce((sum, j) => sum + j.balance, 0));
   readonly status = jarStatus;
+
+  // navigateRoot bỏ các trang đang giữ trong bộ nhớ, không để lộ số dư của tài khoản cũ
+  async logout(): Promise<void> {
+    await this.authService.logout();
+    await this.nav.navigateRoot('/login');
+  }
 
   // Ionic giữ lại trang cũ nên tải lại mỗi lần vào trang, không dùng ngOnInit
   async ionViewWillEnter(): Promise<void> {
