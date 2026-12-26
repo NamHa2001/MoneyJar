@@ -4,4 +4,115 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content></ion-content>
+<ion-content class="ion-padding">
+  <ion-select
+    data-testid="transfer-from"
+    class="ion-margin-bottom"
+    fill="outline"
+    labelPlacement="stacked"
+    label="Từ hũ"
+    [value]="fromJarId()"
+    (ionChange)="fromJarId.set(text($event))"
+  >
+    @for (jar of activeJars(); track jar.id) {
+      <ion-select-option [value]="jar.id" [disabled]="jar.id === toJarId()">
+        {{ jar.name }} ({{ jar.balance | vnd }})
+      </ion-select-option>
+    }
+  </ion-select>
+
+  <ion-select
+    data-testid="transfer-to"
+    class="ion-margin-bottom"
+    fill="outline"
+    labelPlacement="stacked"
+    label="Đến hũ"
+    [value]="toJarId()"
+    (ionChange)="toJarId.set(text($event))"
+  >
+    @for (jar of activeJars(); track jar.id) {
+      <ion-select-option [value]="jar.id" [disabled]="jar.id === fromJarId()">
+        {{ jar.name }} ({{ jar.balance | vnd }})
+      </ion-select-option>
+    }
+  </ion-select>
+
+  <app-money-input
+    data-testid="transfer-amount"
+    class="ion-margin-bottom"
+    style="display: block"
+    label="Số tiền"
+    [(value)]="amount"
+  />
+
+  <ion-input
+    data-testid="transfer-date"
+    class="ion-margin-bottom"
+    fill="outline"
+    labelPlacement="stacked"
+    label="Ngày chuyển"
+    type="date"
+    [min]="monthStart"
+    [max]="today"
+    [value]="date()"
+    (ionInput)="date.set(text($event))"
+  ></ion-input>
+
+  <ion-input
+    data-testid="transfer-note"
+    class="ion-margin-bottom"
+    fill="outline"
+    labelPlacement="stacked"
+    label="Ghi chú"
+    [maxlength]="noteMax"
+    [value]="note()"
+    (ionInput)="note.set(text($event))"
+  ></ion-input>
+
+  @if (error()) {
+    <p role="alert" data-testid="form-error">{{ error() }}</p>
+  }
+
+  <ion-button
+    data-testid="transfer-submit"
+    expand="block"
+    style="text-transform: none"
+    [disabled]="busy()"
+    (click)="save()"
+  >
+    Chuyển tiền
+  </ion-button>
+
+  <h2>Lịch sử chuyển hũ</h2>
+
+  @if (loadError()) {
+    <p role="alert" data-testid="load-error">{{ loadError() }}</p>
+    <ion-button fill="outline" style="text-transform: none" (click)="load()">Thử lại</ion-button>
+  }
+
+  <ion-list>
+    @for (item of items(); track item.id) {
+      <ion-item data-testid="transfer-item">
+        <ion-label class="ion-text-wrap">
+          <h3>{{ jarName(item.fromJarId) }} → {{ jarName(item.toJarId) }}</h3>
+          <p>
+            {{ item.date | dayMonth }}
+            @if (item.type === 'borrow') {
+              · Mượn hũ
+            }
+            @if (item.note) {
+              · {{ item.note }}
+            }
+          </p>
+        </ion-label>
+        <ion-label slot="end">{{ item.amount | vnd }}</ion-label>
+      </ion-item>
+    }
+  </ion-list>
+
+  @if (cursor()) {
+    <ion-button expand="block" fill="outline" style="text-transform: none" (click)="load(true)">
+      Tải thêm
+    </ion-button>
+  }
+</ion-content>
