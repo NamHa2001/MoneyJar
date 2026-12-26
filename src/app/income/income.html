@@ -114,6 +114,21 @@
     <ion-button fill="outline" style="text-transform: none" (click)="load()">Thử lại</ion-button>
   }
 
+  @if (deleteError()) {
+    <p role="alert" data-testid="delete-error">{{ deleteError() }}</p>
+  }
+  @if (shortfalls().length) {
+    <div role="alert" data-testid="delete-shortfall">
+      @for (jar of shortfalls(); track $index) {
+        <p>
+          Hũ {{ jar.jarName }}: đang có {{ jar.balance | vnd }}, cần {{ jar.required | vnd }}, còn
+          thiếu {{ jar.missing | vnd }}
+        </p>
+      }
+      <p>Hãy chuyển tiền từ hũ khác vào rồi thử lại.</p>
+    </div>
+  }
+
   <ion-list>
     @for (item of visible(); track item.id) {
       <ion-item data-testid="income-item">
@@ -127,6 +142,19 @@
           </p>
         </ion-label>
         <ion-label slot="end">{{ item.totalAmount | vnd }}</ion-label>
+        @if (item.monthKey === currentMonth) {
+          <ion-button
+            data-testid="income-delete"
+            slot="end"
+            fill="clear"
+            color="danger"
+            style="text-transform: none"
+            [disabled]="busy()"
+            (click)="removing.set(item.id)"
+          >
+            Xóa
+          </ion-button>
+        }
       </ion-item>
     }
   </ion-list>
@@ -146,4 +174,15 @@
       Tải thêm
     </ion-button>
   }
+
+  <app-confirm-sheet
+    heading="Xóa khoản thu"
+    message="Số tiền đã chia vào các hũ sẽ được trừ lại"
+    confirmText="Xóa"
+    cancelText="Hủy"
+    confirmColor="danger"
+    [isOpen]="!!removing()"
+    (confirmed)="remove()"
+    (cancelled)="removing.set(null)"
+  />
 </ion-content>

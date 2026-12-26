@@ -12,10 +12,12 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 import { AuthService } from '../core/auth/auth-service';
+import { DeleteError, DeleteService, Shortfall } from '../core/delete/delete.service';
 import { MESSAGES } from '../core/messages';
 import { NOTE_MAX_LENGTH, SOURCE_MAX_LENGTH } from '../core/models/limits';
 import { Income } from '../core/models';
 import { vietnamDayKey } from '../core/time/date';
+import { ConfirmSheet } from '../shared/components/confirm-sheet/confirm-sheet';
 import { MoneyInput } from '../shared/components/money-input/money-input';
 import { DayMonthPipe } from '../shared/pipes/day-month.pipe';
 import { VndPipe } from '../shared/pipes/vnd.pipe';
@@ -26,6 +28,7 @@ import { IncomeService } from './income.service';
 @Component({
   selector: 'app-income',
   imports: [
+    ConfirmSheet,
     IonButton,
     IonContent,
     IonHeader,
@@ -44,6 +47,7 @@ import { IncomeService } from './income.service';
 export class IncomePage {
   private readonly authService = inject(AuthService);
   private readonly incomeService = inject(IncomeService);
+  private readonly deleteService = inject(DeleteService);
 
   readonly sourceMax = SOURCE_MAX_LENGTH;
   readonly noteMax = NOTE_MAX_LENGTH;
@@ -68,6 +72,11 @@ export class IncomePage {
   readonly loading = signal(false);
   readonly loadError = signal('');
   readonly loadMoreHint = MESSAGES.loadMoreToSearch;
+
+  // Khoản thu đang chờ xác nhận xóa
+  readonly removing = signal<string | null>(null);
+  readonly deleteError = signal('');
+  readonly shortfalls = signal<Shortfall[]>([]);
 
   // Bỏ kết quả của lần tải cũ khi bộ lọc đã đổi
   private request = 0;
@@ -173,6 +182,39 @@ export class IncomePage {
       }
     } catch {
       this.error.set(MESSAGES.saveFailed);
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  // SRS 7.5: chỉ gọi sau khi người dùng đã xác nhận
+  async remove(): Promise<void> {
+    const uid = this.authService.currentUser?.uid;
+    const id = this.removing();
+    this.removing.set(null);
+    if (!uid || !id || this.busy()) return;
+
+    this.deleteError.set('');
+    this.shortfalls.set([]);
+    this.busy.set(true);
+    try {
+      const result = await this.deleteService.deleteIncome(uid, id);
+      if (result.status === 'success') {
+        await this.load();
+      } else if (result.status === 'unknown') {
+        this.deleteError.set(MESSAGES.unknownResult);
+        await this.load();
+      } else {
+        this.deleteError.set(
+          result.status === 'offline' ? MESSAGES.networkRequired : MESSAGES.saveFailed,
+        );
+      }
+    } catch (error) {
+      if (error instanceof DeleteError && error.reason === 'shortfall') {
+        this.shortfalls.set(error.shortfalls);
+      } else {
+        this.deleteError.set(error instanceof DeleteError ? error.message : MESSAGES.saveFailed);
+      }
     } finally {
       this.busy.set(false);
     }
