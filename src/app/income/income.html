@@ -50,7 +50,12 @@
   ></ion-input>
 
   @if (error()) {
-    <p role="alert" data-testid="form-error">{{ error() }}</p>
+    <p
+      role="alert"
+      [attr.data-testid]="error() === messages.unknownResult ? 'unknown-result' : 'form-error'"
+    >
+      {{ error() }}
+    </p>
   }
 
   <ion-button
@@ -170,7 +175,7 @@
       <p>{{ loadMoreHint }}</p>
     }
     <ion-button
-      data-testid="income-more"
+      data-testid="load-more"
       expand="block"
       fill="outline"
       style="text-transform: none"
