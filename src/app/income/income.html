@@ -66,6 +66,18 @@
   <h2>Lịch sử thu nhập</h2>
 
   <ion-input
+    data-testid="income-month"
+    class="ion-margin-bottom"
+    fill="outline"
+    labelPlacement="stacked"
+    label="Tháng"
+    type="month"
+    [max]="currentMonth"
+    [value]="month()"
+    (ionChange)="selectMonth(text($event))"
+  ></ion-input>
+
+  <ion-input
     data-testid="income-from"
     class="ion-margin-bottom"
     fill="outline"
