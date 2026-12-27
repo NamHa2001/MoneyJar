@@ -21,6 +21,7 @@
             </ion-button>
           </div>
         </div>
+        <img src="images/home-piggy.webp" alt="" width="768" height="512" />
       </ion-card>
 
       <div class="section">
@@ -38,7 +39,7 @@
           @for (jar of list; track jar.id) {
             <ion-card button class="jar" routerLink="/jars">
               <div class="row">
-                <span class="tile">
+                <span class="tile" [style.color]="jar.color">
                   <ion-icon [name]="jar.icon" aria-hidden="true"></ion-icon>
                 </span>
                 <div class="info">

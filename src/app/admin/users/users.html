@@ -51,7 +51,7 @@
           @if (row.uid !== myUid) {
             <ion-button
               fill="clear"
-              [color]="row.role === 'admin' ? 'danger' : undefined"
+              [color]="row.role === 'admin' ? 'danger' : 'primary'"
               [disabled]="busy()"
               (click)="changing.set(row)"
             >

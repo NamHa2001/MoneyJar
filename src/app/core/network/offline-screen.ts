@@ -8,7 +8,7 @@ const STYLE = `
   .offline .logo { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--mj-r-control); background: var(--mj-accent); }
   .offline main { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   .offline img { width: 280px; max-width: 80vw; height: auto; mask-image: radial-gradient(closest-side, #000 70%, transparent); }
-  .offline h1 { margin: 8px 0; font-size: 28px; font-weight: 500; line-height: 1.15; }
+  .offline h1 { margin: 8px 0; font-size: 32px; font-weight: 700; line-height: 1.15; }
   .offline p { margin: 0 0 24px; color: var(--mj-text-2); font-size: 16px; text-wrap: balance; }
   .offline button { width: 240px; max-width: 100%; height: 44px; border: 0; border-radius: var(--mj-r-control); background: var(--mj-accent);
     color: #fff; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }

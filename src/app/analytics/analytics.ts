@@ -44,7 +44,13 @@ export class AnalyticsPage implements OnDestroy {
         type: 'bar',
         data: {
           labels: jars.map((j) => j.name),
-          datasets: [{ data: jars.map((j) => j.spent), backgroundColor: '#6a3fd0' }],
+          datasets: [
+            {
+              data: jars.map((j) => j.spent),
+              backgroundColor: jars.map((j) => j.color),
+              borderRadius: 6,
+            },
+          ],
         },
       });
     });
@@ -58,7 +64,9 @@ export class AnalyticsPage implements OnDestroy {
         type: 'bar',
         data: {
           labels: weeks.map((w) => w.label),
-          datasets: [{ data: weeks.map((w) => w.amount), backgroundColor: '#a1a1aa' }],
+          datasets: [
+            { data: weeks.map((w) => w.amount), backgroundColor: '#6a3fd0', borderRadius: 6 },
+          ],
         },
       });
     });

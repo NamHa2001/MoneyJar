@@ -37,14 +37,24 @@ import { VndPipe } from '../../pipes/vnd.pipe';
     }
 
     .badge {
+      position: relative;
       display: grid;
       flex-shrink: 0;
       place-items: center;
       width: 40px;
       height: 40px;
       border-radius: var(--mj-r-control);
-      background: var(--mj-raised);
       font-size: 20px;
+    }
+
+    // Nền nhạt cùng màu với icon của hũ
+    .badge::before {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: currentColor;
+      opacity: 0.12;
+      content: '';
     }
 
     .info {
@@ -64,9 +74,10 @@ import { VndPipe } from '../../pipes/vnd.pipe';
     .percent {
       padding: 4px 12px;
       border-radius: var(--mj-r-tag);
-      background: var(--mj-raised);
-      color: var(--mj-text);
+      background: var(--mj-accent-soft);
+      color: var(--mj-accent-ink);
       font-size: 13px;
+      font-weight: 600;
     }
   `,
 })

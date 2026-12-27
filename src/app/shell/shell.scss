@@ -56,10 +56,11 @@ ion-item {
     font-size: 18px;
   }
 
-  // Mục đang mở: nền nhích một bậc, chữ đậm hơn, icon màu nhấn
+  // Mục đang mở: nền tím nhạt, chữ và icon tím đậm
   &.selected {
-    --background: var(--mj-raised);
-    --color: var(--mj-text);
+    --background: var(--mj-accent-soft);
+    --color: var(--mj-accent-ink);
+    font-weight: 600;
 
     ion-icon {
       color: var(--mj-accent);

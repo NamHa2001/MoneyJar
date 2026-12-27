@@ -22,7 +22,7 @@ type Mode = 'login' | 'register' | 'forgot';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const HEADINGS: Record<Mode, { title: string; subtitle: string }> = {
-  login: { title: 'Đăng nhập', subtitle: 'Quản lý tiền sinh hoạt theo từng hũ' },
+  login: { title: 'Chào mừng trở lại', subtitle: 'Đăng nhập để quản lý chi tiêu của bạn' },
   register: { title: 'Tạo tài khoản', subtitle: 'Bắt đầu hành trình tiết kiệm cùng MoneyJar' },
   forgot: {
     title: 'Quên mật khẩu?',

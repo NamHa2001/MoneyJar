@@ -6,7 +6,7 @@ body {
 
 // normalize.css của Ionic nạp sau và đặt b, strong là bold nên cần chọn qua body
 body :is(h1, h2, h3, b, strong) {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 ion-button {
@@ -32,18 +32,14 @@ ion-content.mj-content {
     font-size: 14px;
   }
 
-  // Nút phụ: nền thẻ, viền mảnh, chữ màu chữ chính; nút xóa giữ chữ đỏ
+  // Nút viền: nền trắng, viền và chữ tím như ảnh mẫu
   ion-button[fill='outline'] {
     --background: var(--mj-card);
-    --background-hover: var(--mj-raised);
+    --background-hover: var(--mj-accent-soft);
     --background-hover-opacity: 1;
-    --border-color: rgba(23, 23, 23, 0.14);
-    --border-width: 1px;
-    --color: var(--mj-text);
-  }
-
-  ion-button[fill='outline'][color='danger']::part(native) {
-    border-color: rgba(23, 23, 23, 0.14);
+    --border-color: var(--mj-accent);
+    --border-width: 1.5px;
+    --color: var(--mj-accent);
   }
 
   ion-input[fill='outline'],
@@ -68,8 +64,8 @@ ion-content.mj-content {
 
   h2 {
     margin: 0 0 16px;
-    font-size: 16px;
-    font-weight: 500;
+    font-size: 18px;
+    font-weight: 600;
   }
 
   p[role='alert'] {
@@ -91,8 +87,8 @@ ion-content.mj-content {
 
   h1 {
     margin: 0 0 4px;
-    font-size: 24px;
-    font-weight: 500;
+    font-size: 28px;
+    font-weight: 600;
     line-height: 1.15;
   }
 

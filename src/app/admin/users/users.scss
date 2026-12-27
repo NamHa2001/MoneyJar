@@ -99,8 +99,3 @@ ion-spinner {
     grid-row: 2;
   }
 }
-
-// Thao tác trên từng dòng để chữ thường, chỉ thu hồi quyền mang màu đỏ
-.row ion-button:not([color='danger']) {
-  --color: var(--mj-text-2);
-}

@@ -33,7 +33,7 @@
   gap: 8px;
 }
 
-// Chip mỗi hũ: nền trung tính, icon mang màu hũ
+// Chip mỗi hũ, nền nhạt cùng màu hũ
 .jar,
 .pick {
   position: relative;
@@ -42,8 +42,16 @@
   gap: 8px;
   padding: 8px 12px;
   border-radius: var(--mj-r-tag);
-  background: var(--mj-raised);
   font-size: 13px;
+
+  &::before {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0.1;
+    content: '';
+  }
 
   span {
     color: var(--mj-text);
@@ -64,10 +72,6 @@ ion-spinner {
   --border-radius: var(--mj-r-panel);
   --width: min(640px, 100%);
   --height: min(760px, 100%);
-}
-
-.template-edit ion-button[fill='outline']::part(native) {
-  border-color: rgba(23, 23, 23, 0.14);
 }
 
 .template-edit {
@@ -120,10 +124,11 @@ ion-spinner {
 
 .pick {
   border: 2px solid transparent;
+  background: none;
   cursor: pointer;
 
   &.selected {
-    border-color: var(--mj-text);
+    border-color: currentColor;
   }
 
   &.add {

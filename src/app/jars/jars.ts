@@ -70,11 +70,6 @@ import { JarService } from './jar.service';
       text-transform: none;
     }
 
-    // Nút phụ trong cửa sổ: viền mảnh như các trang
-    .jar-edit ion-button[fill='outline']::part(native) {
-      border-color: rgba(23, 23, 23, 0.14);
-    }
-
     .choices {
       display: flex;
       flex-wrap: wrap;

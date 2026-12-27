@@ -11,7 +11,7 @@ export type WarningStatus = keyof typeof MESSAGES.warningLabels;
     :host {
       display: inline-block;
       padding: 3px 8px;
-      border-radius: var(--mj-r-tag);
+      border-radius: 999px;
       font-size: 12px;
       white-space: nowrap;
       font-weight: 500;
