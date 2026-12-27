@@ -43,7 +43,7 @@ export interface Borrow {
 
 export type SaveOutcome =
   | { kind: 'saved' }
-  // Chưa ghi gì: hũ thiếu tiền, sources là các hũ đủ cho mượn một mình
+  // Chưa ghi gì: cần người dùng xác nhận mượn, sources là các hũ đủ cho mượn một mình
   | { kind: 'short'; missing: number; sources: (Jar & { id: string })[] };
 
 const startOfDay = (date: string) => Timestamp.fromDate(vietnamStartOfDay(date));
@@ -109,24 +109,19 @@ export class ExpenseService {
       if (!jar?.data.isActive) throw new Error('Hũ không hợp lệ');
 
       const missing = Math.max(0, amount - jar.data.balance);
-      if (missing > 0 && !borrow) {
+      const source = missing ? cycle.jars.find((item) => item.id === borrow?.fromJarId) : undefined;
+      // Chưa chọn hũ, hoặc số thiếu và hũ cho mượn đã đổi so với lúc xác nhận: hỏi lại, chưa ghi
+      const confirmed =
+        !!source?.data.isActive &&
+        source.id !== jar.id &&
+        source.data.balance >= missing &&
+        borrow?.amount === missing;
+      if (missing > 0 && !confirmed) {
         const sources = cycle.jars
           .filter((item) => item.id !== jar.id && item.data.isActive)
           .filter((item) => item.data.balance >= missing)
           .map((item) => ({ id: item.id, ...item.data }));
         return { kind: 'short', missing, sources };
-      }
-
-      const source = missing ? cycle.jars.find((item) => item.id === borrow?.fromJarId) : undefined;
-      // Số tiền thiếu đã đổi so với lúc người dùng xác nhận thì không ghi
-      if (
-        missing &&
-        (!source?.data.isActive ||
-          source.id === jar.id ||
-          source.data.balance < missing ||
-          borrow?.amount !== missing)
-      ) {
-        throw new Error('Khoản mượn không còn hợp lệ');
       }
 
       const date = startOfDay(draft.date);
