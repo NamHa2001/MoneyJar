@@ -1,11 +1,10 @@
 <ion-content class="mj-content">
   <div class="mj-page">
-    <header class="mj-head">
-      <div>
-        <h1>{{ short() ? messages.borrowJarLabel : 'Chi tiêu' }}</h1>
-        <p>Ghi khoản chi từ hũ và xem lịch sử</p>
-      </div>
-    </header>
+    @if (short()) {
+      <header class="mj-head">
+        <h1>{{ messages.borrowJarLabel }}</h1>
+      </header>
+    }
     @if (short(); as info) {
       <section class="mj-card mj-narrow">
         <p>Khoản chi: {{ amount() | vnd }} ({{ jarName(jarId()) }})</p>
@@ -168,78 +167,81 @@
             <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
             <h2>Lịch sử chi</h2>
           </div>
-          <div class="mj-filters">
-            <div class="mj-field">
-              <span class="mj-label">Tháng</span>
+          <div class="mj-field mj-filterbar">
+            <ion-input
+              class="month"
+              fill="outline"
+              aria-label="Tháng"
+              data-testid="month-filter"
+              type="month"
+              [max]="currentMonth"
+              [value]="month()"
+              (ionChange)="selectMonth(text($event))"
+            ></ion-input>
+            <ion-select
+              justify="space-between"
+              class="jar"
+              fill="outline"
+              data-testid="history-jar"
+              aria-label="Lọc theo hũ"
+              [value]="jarFilter()"
+              (ionChange)="jarFilter.set(text($event)); load()"
+            >
+              <ion-select-option value="">Tất cả hũ</ion-select-option>
+              @for (jar of jars(); track jar.id) {
+                <ion-select-option [value]="jar.id">{{ jar.name }}</ion-select-option>
+              }
+            </ion-select>
+            <ion-input
+              class="search"
+              fill="outline"
+              data-testid="history-search"
+              aria-label="Tìm theo ghi chú"
+              placeholder="Tìm theo ghi chú"
+              [value]="keyword()"
+              (ionInput)="keyword.set(text($event))"
+              ><ion-icon slot="start" name="search-outline" aria-hidden="true"></ion-icon
+            ></ion-input>
+            <ion-button
+              fill="outline"
+              class="mj-toggle"
+              [class.on]="showDates() || from() || to()"
+              (click)="showDates.set(!showDates())"
+            >
+              <ion-icon slot="start" name="calendar-outline" aria-hidden="true"></ion-icon>
+              Lọc ngày
+            </ion-button>
+          </div>
+          @if (showDates() || from() || to()) {
+            <div class="mj-field mj-daterange">
+              <span>Từ</span>
               <ion-input
-                class="ion-margin-bottom"
-                fill="outline"
-                aria-label="Tháng"
-                data-testid="month-filter"
-                type="month"
-                [max]="currentMonth"
-                [value]="month()"
-                (ionChange)="selectMonth(text($event))"
-              ></ion-input>
-            </div>
-
-            <div class="mj-field">
-              <span class="mj-label">Từ ngày</span>
-              <ion-input
-                class="ion-margin-bottom"
-                fill="outline"
                 data-testid="history-from"
+                fill="outline"
                 aria-label="Từ ngày"
                 type="date"
                 [value]="from()"
                 (ionChange)="from.set(text($event)); load()"
               ></ion-input>
-            </div>
-
-            <div class="mj-field">
-              <span class="mj-label">Đến ngày</span>
+              <span>đến</span>
               <ion-input
-                class="ion-margin-bottom"
-                fill="outline"
                 data-testid="history-to"
+                fill="outline"
                 aria-label="Đến ngày"
                 type="date"
                 [value]="to()"
                 (ionChange)="to.set(text($event)); load()"
               ></ion-input>
-            </div>
-
-            <div class="mj-field">
-              <span class="mj-label">Lọc theo hũ</span>
-              <ion-select
-                justify="space-between"
-                class="ion-margin-bottom"
-                fill="outline"
-                data-testid="history-jar"
-                aria-label="Lọc theo hũ"
-                [value]="jarFilter()"
-                (ionChange)="jarFilter.set(text($event)); load()"
+              <ion-button
+                fill="clear"
+                class="clear"
+                (click)="from.set(''); to.set(''); showDates.set(false); load()"
               >
-                <ion-select-option value="">Tất cả hũ</ion-select-option>
-                @for (jar of jars(); track jar.id) {
-                  <ion-select-option [value]="jar.id">{{ jar.name }}</ion-select-option>
-                }
-              </ion-select>
+                <ion-icon slot="start" name="close-outline" aria-hidden="true"></ion-icon>
+                Bỏ lọc
+              </ion-button>
             </div>
-
-            <div class="mj-field">
-              <span class="mj-label">Tìm theo ghi chú</span>
-              <ion-input
-                class="ion-margin-bottom"
-                fill="outline"
-                data-testid="history-search"
-                aria-label="Tìm theo ghi chú"
-                [value]="keyword()"
-                (ionInput)="keyword.set(text($event))"
-                ><ion-icon slot="start" name="search-outline" aria-hidden="true"></ion-icon
-              ></ion-input>
-            </div>
-          </div>
+          }
           @if (loadError()) {
             <p role="alert">{{ loadError() }}</p>
             <ion-button fill="outline" style="text-transform: none" (click)="load()"

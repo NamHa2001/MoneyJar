@@ -1,5 +1,13 @@
 import { addIcons } from 'ionicons';
-import { arrowUp, checkmark, createOutline, searchOutline, timeOutline } from 'ionicons/icons';
+import {
+  arrowUp,
+  calendarOutline,
+  checkmark,
+  closeOutline,
+  createOutline,
+  searchOutline,
+  timeOutline,
+} from 'ionicons/icons';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import {
@@ -53,7 +61,15 @@ type Short = Extract<SaveOutcome, { kind: 'short' }>;
 })
 export class ExpensePage {
   constructor() {
-    addIcons({ arrowUp, checkmark, createOutline, searchOutline, timeOutline });
+    addIcons({
+      arrowUp,
+      calendarOutline,
+      checkmark,
+      closeOutline,
+      createOutline,
+      searchOutline,
+      timeOutline,
+    });
   }
 
   private readonly authService = inject(AuthService);
@@ -85,6 +101,8 @@ export class ExpensePage {
   readonly from = signal('');
   readonly to = signal('');
   readonly jarFilter = signal('');
+  // Mở ô Từ ngày, Đến ngày
+  readonly showDates = signal(false);
   readonly keyword = signal('');
 
   readonly jars = signal<(Jar & { id: string })[]>([]);

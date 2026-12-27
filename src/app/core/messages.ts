@@ -65,8 +65,6 @@ export const MESSAGES = {
   newDateConfirmLabel: 'Xác nhận',
   newDateCancelLabel: 'Hủy',
   allocationHeading: 'Phân bổ vào các hũ',
-  allocationConfirmLabel: 'Xác nhận ghi thu',
-  allocationCancelLabel: 'Hủy',
   allocationChanged: 'Bảng phân bổ đã thay đổi, hãy kiểm tra và xác nhận lại',
   saveFailed: 'Không thể lưu, vui lòng thử lại',
   loadFailed: 'Không thể tải dữ liệu, vui lòng thử lại',

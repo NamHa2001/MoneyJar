@@ -1,13 +1,8 @@
 <ion-content class="mj-content">
   <div class="mj-page">
-    <header class="mj-head">
-      <div>
-        <h1>Thống kê</h1>
-        <p>Chi tiêu theo hũ và dự báo số ngày còn dùng được</p>
-      </div>
+    <header class="mj-head mj-tools">
       @if (stats(); as current) {
         <div class="mj-field month">
-          <span class="mj-label">Tháng</span>
           <ion-select
             justify="space-between"
             data-testid="month-filter"

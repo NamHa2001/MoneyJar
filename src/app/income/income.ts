@@ -1,13 +1,15 @@
 import { addIcons } from 'ionicons';
 import {
   arrowDown,
+  calendarOutline,
   checkmark,
+  closeOutline,
   createOutline,
   searchOutline,
   timeOutline,
   walletOutline,
 } from 'ionicons/icons';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { QueryDocumentSnapshot } from 'firebase/firestore';
 import {
   IonButton,
@@ -24,7 +26,7 @@ import { DeleteService, Shortfall } from '../core/delete/delete.service';
 import { runDelete } from '../core/delete/run-delete';
 import { MESSAGES } from '../core/messages';
 import { NetworkStatus } from '../core/network/network-status';
-import { NOTE_MAX_LENGTH, SOURCE_MAX_LENGTH } from '../core/models/limits';
+import { MAX_AMOUNT, MIN_AMOUNT, NOTE_MAX_LENGTH, SOURCE_MAX_LENGTH } from '../core/models/limits';
 import { Income } from '../core/models';
 import { vietnamDayKey } from '../core/time/date';
 import { ConfirmSheet } from '../shared/components/confirm-sheet/confirm-sheet';
@@ -55,7 +57,27 @@ import { AllocationRow, IncomeService } from './income.service';
 })
 export class IncomePage {
   constructor() {
-    addIcons({ arrowDown, checkmark, createOutline, searchOutline, timeOutline, walletOutline });
+    addIcons({
+      arrowDown,
+      calendarOutline,
+      checkmark,
+      closeOutline,
+      createOutline,
+      searchOutline,
+      timeOutline,
+      walletOutline,
+    });
+    // Nhập số tiền hợp lệ thì hiện bảng phân bổ để người dùng xem trước khi lưu (SRS 7.2)
+    effect((onCleanup) => {
+      const amount = this.amount();
+      if (amount === null || amount < MIN_AMOUNT || amount > MAX_AMOUNT) {
+        this.table.set([]);
+        this.tableAmount = null;
+        return;
+      }
+      const timer = setTimeout(() => void this.preview(amount), 300);
+      onCleanup(() => clearTimeout(timer));
+    });
   }
 
   private readonly authService = inject(AuthService);
@@ -77,13 +99,16 @@ export class IncomePage {
   readonly success = signal('');
   readonly newDate = signal('');
   readonly table = signal<AllocationRow[]>([]);
-  private tableKey = '';
+  // Số tiền ứng với bảng đang hiện
+  private tableAmount: number | null = null;
 
   readonly currentMonth = this.today.slice(0, 7);
   readonly month = signal(this.currentMonth);
   readonly from = signal('');
   readonly to = signal('');
   readonly keyword = signal('');
+  // Mở ô Từ ngày, Đến ngày
+  readonly showDates = signal(false);
   readonly items = signal<(Income & { id: string })[]>([]);
   readonly visible = computed(() => searchIncomes(this.items(), this.keyword()));
   readonly cursor = signal<QueryDocumentSnapshot<Income> | null>(null);
@@ -167,7 +192,21 @@ export class IncomePage {
     void this.save();
   }
 
-  async save(confirmed = false): Promise<void> {
+  private async preview(amount: number): Promise<void> {
+    const uid = this.authService.currentUser?.uid;
+    if (!uid || !this.network.online()) return;
+    try {
+      const table = await this.incomeService.preview(uid, amount);
+      // Bỏ kết quả cũ nếu số tiền đã đổi trong lúc chờ
+      if (this.amount() !== amount) return;
+      this.table.set(table);
+      this.tableAmount = amount;
+    } catch {
+      // Lỗi đọc bảng thì để lúc bấm Lưu báo
+    }
+  }
+
+  async save(): Promise<void> {
     this.success.set('');
     this.newDate.set('');
     if (!this.busy() && this.askNewDate()) return;
@@ -195,15 +234,15 @@ export class IncomePage {
     this.busy.set(true);
     try {
       const key = JSON.stringify(draft);
-      // Chưa xác nhận hoặc form đã đổi thì chỉ hiện bảng, chưa ghi
-      if (!confirmed || this.tableKey !== key) {
+      // Bảng chưa hiện hoặc không khớp số tiền thì hiện bảng trước, chưa ghi
+      if (this.tableAmount !== draft.amount || !this.table().length) {
         // preview đọc máy chủ nên phải báo mất mạng trước
         if (!this.network.online()) {
           this.error.set(MESSAGES.networkRequired);
           return;
         }
         this.table.set(await this.incomeService.preview(uid, draft.amount!));
-        this.tableKey = key;
+        this.tableAmount = draft.amount;
         return;
       }
       if (this.pending?.key !== key) {
@@ -216,6 +255,7 @@ export class IncomePage {
         this.error.set(MESSAGES.allocationChanged);
       } else if (result.status === 'success') {
         this.table.set([]);
+        this.tableAmount = null;
         this.pending = null;
         this.success.set(MESSAGES.writeSuccess);
         this.source.set('');
@@ -223,7 +263,6 @@ export class IncomePage {
         this.note.set('');
         void this.load();
       } else {
-        this.table.set([]);
         this.error.set(
           result.status === 'offline'
             ? MESSAGES.networkRequired

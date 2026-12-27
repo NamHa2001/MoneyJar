@@ -53,7 +53,7 @@ describe('Xác nhận trước khi ghi', () => {
     });
   });
 
-  it('bấm lưu lần đầu chỉ hiện bảng phân bổ, chưa ghi', async () => {
+  it('bảng chưa hiện thì bấm lưu chỉ hiện bảng phân bổ, chưa ghi', async () => {
     const page = incomePage();
 
     await page.save();
@@ -62,13 +62,25 @@ describe('Xác nhận trước khi ghi', () => {
     expect(income.save).not.toHaveBeenCalled();
   });
 
+  it('bảng đã hiện thì bấm lưu một lần là ghi với đúng bảng đó', async () => {
+    income.save.mockResolvedValue({ status: 'success' });
+    const page = incomePage();
+    await page.save();
+    income.save.mockClear();
+
+    await page.save();
+
+    expect(income.save).toHaveBeenCalledWith('u1', 'i1', expect.anything(), rows);
+    expect(page.success()).toBe(MESSAGES.writeSuccess);
+  });
+
   it('bảng trên máy chủ đổi thì hiện bảng mới và yêu cầu xác nhận lại', async () => {
     // Service trả bảng mới nghĩa là chưa ghi gì
     income.save.mockResolvedValue({ status: 'success', value: changed });
     const page = incomePage();
 
     await page.save();
-    await page.save(true);
+    await page.save();
 
     expect(income.save).toHaveBeenCalledWith('u1', 'i1', expect.anything(), rows);
     expect(page.table()).toEqual(changed);
