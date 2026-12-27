@@ -62,7 +62,7 @@
                   [attr.data-testid]="mode() + '-password'"
                   aria-label="Mật khẩu"
                   type="password"
-                  [placeholder]="mode() === 'register' ? 'Tối thiểu 6 ký tự' : 'Nhập mật khẩu'"
+                  placeholder="Nhập mật khẩu"
                   [autocomplete]="mode() === 'register' ? 'new-password' : 'current-password'"
                   [value]="password()"
                   (ionInput)="password.set(text($event))"
@@ -132,8 +132,15 @@
             </ion-button>
           </form>
 
-          @if (resetSent()) {
-            <div class="note" role="status">{{ messages.passwordResetSent }}</div>
+          @if (mode() === 'forgot') {
+            <div class="note info" role="status">
+              <ion-icon name="information-circle-outline" aria-hidden="true"></ion-icon>
+              @if (resetSent()) {
+                {{ messages.passwordResetSent }}
+              } @else {
+                Nếu email đã được đăng ký, bạn sẽ nhận được hướng dẫn đặt lại mật khẩu.
+              }
+            </div>
           }
 
           @if (mode() === 'login') {
@@ -161,10 +168,19 @@
                 Đăng ký
               </button>
             </p>
+          } @else if (mode() === 'register') {
+            <p class="switch">
+              Đã có tài khoản?
+              <button type="button" class="link" [disabled]="busy()" (click)="show('login')">
+                Đăng nhập
+              </button>
+            </p>
           } @else {
-            <ion-button expand="block" fill="outline" [disabled]="busy()" (click)="show('login')">
-              Quay lại đăng nhập
-            </ion-button>
+            <p class="switch">
+              <button type="button" class="link" [disabled]="busy()" (click)="show('login')">
+                Quay lại đăng nhập
+              </button>
+            </p>
           }
 
           <div class="support">
@@ -179,9 +195,11 @@
         }
       </main>
 
-      <aside class="art" aria-hidden="true">
-        <h2>Tiết kiệm hôm nay,<br />an tâm ngày mai</h2>
-        <img src="images/login-piggy.webp" alt="" width="640" height="640" />
+      <aside class="art" [class.image-only]="!art[mode()].title" aria-hidden="true">
+        @if (art[mode()].title) {
+          <h2>{{ art[mode()].title }}</h2>
+        }
+        <img [src]="art[mode()].image" alt="" width="640" height="640" />
       </aside>
     </section>
   </div>

@@ -10,7 +10,7 @@ import {
   IonSpinner,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { headsetOutline, wallet } from 'ionicons/icons';
+import { headsetOutline, informationCircleOutline, wallet } from 'ionicons/icons';
 import { authErrorMessage } from '../../core/auth/auth-error';
 import { AuthService } from '../../core/auth/auth-service';
 import { isValidDisplayName } from '../../core/auth/display-name';
@@ -22,8 +22,18 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const HEADINGS: Record<Mode, { title: string; subtitle: string }> = {
   login: { title: 'Chào mừng trở lại', subtitle: 'Đăng nhập để quản lý chi tiêu của bạn.' },
-  register: { title: 'Đăng ký', subtitle: 'Tạo tài khoản để chia ngân sách theo hũ.' },
-  forgot: { title: 'Quên mật khẩu', subtitle: 'Nhập email để nhận hướng dẫn đặt lại.' },
+  register: { title: 'Tạo tài khoản', subtitle: 'Bắt đầu hành trình tiết kiệm cùng MoneyJar.' },
+  forgot: {
+    title: 'Quên mật khẩu?',
+    subtitle: 'Nhập email để nhận hướng dẫn đặt lại mật khẩu.',
+  },
+};
+
+// Hình bên phải form, title rỗng thì chỉ hiện ảnh
+const ART: Record<Mode, { title: string; image: string }> = {
+  login: { title: 'Tiết kiệm hôm nay,\nan tâm ngày mai', image: 'images/login-piggy.webp' },
+  register: { title: '', image: 'images/register-piggy.webp' },
+  forgot: { title: '', image: 'images/forgot-envelope.webp' },
 };
 
 @Component({
@@ -47,6 +57,7 @@ export class LoginPage {
 
   readonly messages = MESSAGES;
   readonly headings = HEADINGS;
+  readonly art = ART;
 
   readonly mode = signal<Mode>('login');
   readonly name = signal('');
@@ -62,7 +73,7 @@ export class LoginPage {
   readonly retry = signal(false);
 
   constructor() {
-    addIcons({ headsetOutline, wallet });
+    addIcons({ headsetOutline, informationCircleOutline, wallet });
   }
 
   // Đã đăng nhập mà vào /login thì chuyển thẳng về /home

@@ -213,6 +213,20 @@ ion-button {
   font-size: 14px;
 }
 
+.info {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+  color: #3d3a55;
+  line-height: 1.45;
+
+  ion-icon {
+    flex-shrink: 0;
+    margin-top: 1px;
+    font-size: 20px;
+  }
+}
+
 .art {
   grid-area: art;
   display: flex;
@@ -230,12 +244,15 @@ ion-button {
     font-size: 32px;
     font-weight: 700;
     line-height: 1.2;
+    white-space: pre-line;
   }
 
+  // Nền ảnh gần trùng màu khung, darken để không lộ viền ảnh
   img {
     width: 82%;
     max-width: 380px;
     height: auto;
+    mix-blend-mode: darken;
   }
 }
 
@@ -285,6 +302,15 @@ ion-button {
     img {
       width: 120px;
       flex-shrink: 0;
+    }
+
+    &.image-only {
+      justify-content: center;
+      padding: 8px;
+
+      img {
+        width: 150px;
+      }
     }
   }
 
