@@ -10,7 +10,7 @@ export const MESSAGES = {
   registerFailed: 'Không thể đăng ký. Hãy thử đăng nhập hoặc dùng Quên mật khẩu',
   passwordResetSent: 'Nếu email này đã đăng ký, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu',
   rememberMeLabel: 'Ghi nhớ đăng nhập',
-  forgotPasswordLabel: 'Quên mật khẩu',
+  forgotPasswordLabel: 'Quên mật khẩu?',
 
   // Đăng nhập, đăng ký (SRS 5.3, 11.1)
   loginFailed: 'Email hoặc mật khẩu không đúng',

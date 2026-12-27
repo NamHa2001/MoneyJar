@@ -1,8 +1,16 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { IonButton, IonCheckbox, IonContent, IonIcon, IonInput, IonSpinner } from '@ionic/angular';
+import {
+  IonButton,
+  IonCheckbox,
+  IonContent,
+  IonIcon,
+  IonInput,
+  IonInputPasswordToggle,
+  IonSpinner,
+} from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { wallet, walletOutline } from 'ionicons/icons';
+import { headsetOutline, wallet } from 'ionicons/icons';
 import { authErrorMessage } from '../../core/auth/auth-error';
 import { AuthService } from '../../core/auth/auth-service';
 import { isValidDisplayName } from '../../core/auth/display-name';
@@ -13,14 +21,22 @@ type Mode = 'login' | 'register' | 'forgot';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const HEADINGS: Record<Mode, { title: string; subtitle: string }> = {
-  login: { title: 'Đăng nhập', subtitle: 'Theo dõi tiền sinh hoạt mỗi tháng.' },
+  login: { title: 'Chào mừng trở lại', subtitle: 'Đăng nhập để quản lý chi tiêu của bạn.' },
   register: { title: 'Đăng ký', subtitle: 'Tạo tài khoản để chia ngân sách theo hũ.' },
   forgot: { title: 'Quên mật khẩu', subtitle: 'Nhập email để nhận hướng dẫn đặt lại.' },
 };
 
 @Component({
   selector: 'app-login',
-  imports: [IonButton, IonCheckbox, IonContent, IonIcon, IonInput, IonSpinner],
+  imports: [
+    IonButton,
+    IonCheckbox,
+    IonContent,
+    IonIcon,
+    IonInput,
+    IonInputPasswordToggle,
+    IonSpinner,
+  ],
   templateUrl: './login.html',
   styleUrl: './login.scss',
   host: { class: 'ion-page' },
@@ -41,11 +57,12 @@ export class LoginPage {
   readonly busy = signal(false);
   readonly error = signal('');
   readonly resetSent = signal(false);
+  readonly support = signal(false);
   // Đã đăng nhập nhưng chưa tạo được hồ sơ
   readonly retry = signal(false);
 
   constructor() {
-    addIcons({ wallet, walletOutline });
+    addIcons({ headsetOutline, wallet });
   }
 
   // Đã đăng nhập mà vào /login thì chuyển thẳng về /home

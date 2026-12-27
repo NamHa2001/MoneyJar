@@ -8,3 +8,14 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.system.css';
+
+/* Font và màu chính của MoneyJar */
+:root {
+  --ion-font-family: 'Be Vietnam Pro', sans-serif;
+  --ion-color-primary: #6a3fd0;
+  --ion-color-primary-rgb: 106, 63, 208;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #5d37b7;
+  --ion-color-primary-tint: #7952d5;
+}
