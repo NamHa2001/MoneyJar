@@ -39,6 +39,7 @@ export const MESSAGES = {
   // Ghi thu (SRS 7.2, NFR-04)
   incomeSourceRequired: 'Hãy nhập nguồn thu',
   invalidAmount: 'Số tiền phải từ 1 đến 999.999.999 ₫',
+  noJarPlan: 'Chưa có kế hoạch hũ hợp lệ. Hãy vào Hũ và đặt tổng tỷ lệ bằng 100%',
 
   // Chi tiêu và mượn hũ (SRS 7.3)
   noSingleJarEnough: 'Không có hũ nào đủ tiền một mình',

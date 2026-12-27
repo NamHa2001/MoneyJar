@@ -224,12 +224,21 @@ export class IncomePage {
         this.note.set('');
         void this.load();
       } else {
+        // Kế hoạch hũ chưa đủ 100% thì preview ném RangeError
+        const noPlan =
+          result.status === 'failed' &&
+          (await this.incomeService.preview(uid, draft.amount!).then(
+            () => false,
+            (error) => error instanceof RangeError,
+          ));
         this.error.set(
           result.status === 'offline'
             ? MESSAGES.networkRequired
             : result.status === 'unknown'
               ? MESSAGES.unknownResult
-              : MESSAGES.saveFailed,
+              : noPlan
+                ? MESSAGES.noJarPlan
+                : MESSAGES.saveFailed,
         );
         if (result.status === 'failed' && this.askNewDate()) this.error.set('');
       }
