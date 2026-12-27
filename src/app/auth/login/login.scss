@@ -102,7 +102,8 @@ main {
     border: 1px solid var(--mj-line);
     border-radius: var(--mj-r-control);
     background: #fcfbff;
-    font-size: 15px;
+    // Dưới 16px thì Safari trên iPhone tự phóng to khi bấm vào ô nhập
+    font-size: 16px;
 
     ion-icon[slot='start'] {
       margin-inline-end: 10px;
