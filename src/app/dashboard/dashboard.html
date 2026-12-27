@@ -3,6 +3,9 @@
     @if (notice()) {
       <app-notice-box [heading]="notice()" />
     }
+    @if (canRetry()) {
+      <ion-button expand="block" fill="outline" (click)="ionViewWillEnter()">Thử lại</ion-button>
+    }
 
     @if (jars(); as list) {
       <ion-card class="balance">
