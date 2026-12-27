@@ -7,10 +7,28 @@
 
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
+/* @import '@ionic/angular/css/palettes/dark.system.css'; */
 
-/* Font và màu chính của MoneyJar */
+/* Font, màu và kích thước dùng chung của MoneyJar */
 :root {
+  /* Nền và chữ: một dải xám trung tính, tím chỉ dùng cho nút chính và mục đang chọn */
+  --mj-bg: #fafafa;
+  --mj-card: #ffffff;
+  --mj-raised: #f4f4f5;
+  --mj-line: rgba(23, 23, 23, 0.08);
+  --mj-text: #171717;
+  --mj-text-2: #525252;
+  --mj-muted: #737373;
+  --mj-accent: #6a3fd0;
+  --mj-negative: #dc2626;
+  --mj-r-tag: 6px;
+  --mj-r-control: 8px;
+  --mj-r-card: 12px;
+  --mj-r-panel: 16px;
+  --mj-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --mj-shadow-float: 0 8px 24px rgba(0, 0, 0, 0.06);
+  --mj-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
   --ion-font-family: 'Be Vietnam Pro', sans-serif;
   --ion-color-primary: #6a3fd0;
   --ion-color-primary-rgb: 106, 63, 208;

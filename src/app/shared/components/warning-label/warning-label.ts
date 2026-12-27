@@ -10,11 +10,11 @@ export type WarningStatus = keyof typeof MESSAGES.warningLabels;
   styles: `
     :host {
       display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
+      padding: 3px 8px;
+      border-radius: var(--mj-r-tag);
       font-size: 12px;
       white-space: nowrap;
-      font-weight: 600;
+      font-weight: 500;
     }
 
     :host(.empty) {

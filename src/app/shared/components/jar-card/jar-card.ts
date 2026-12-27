@@ -10,14 +10,14 @@ import { VndPipe } from '../../pipes/vnd.pipe';
   selector: 'app-jar-card',
   imports: [IonButton, IonIcon, VndPipe],
   template: `
-    <span class="badge" [style.background]="jar().color">
+    <span class="badge" [style.color]="jar().color">
       <ion-icon [name]="jar().icon" aria-hidden="true"></ion-icon>
     </span>
     <div class="info">
       <strong>{{ jar().name }}</strong>
       <small>{{ jar().balance | vnd }}</small>
     </div>
-    <strong>{{ jar().allocationPercent }}%</strong>
+    <strong class="percent">{{ jar().allocationPercent }}%</strong>
     <ion-button
       fill="clear"
       color="dark"
@@ -32,27 +32,41 @@ import { VndPipe } from '../../pipes/vnd.pipe';
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 6px 0;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--mj-line);
     }
 
     .badge {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      color: #fff;
+      display: grid;
+      flex-shrink: 0;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--mj-r-control);
+      background: var(--mj-raised);
+      font-size: 20px;
     }
 
     .info {
       flex: 1;
       display: flex;
       flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      font-size: 15px;
     }
 
     small {
-      color: var(--ion-color-medium);
+      color: var(--mj-muted);
+      font-size: 13px;
+    }
+
+    .percent {
+      padding: 4px 12px;
+      border-radius: var(--mj-r-tag);
+      background: var(--mj-raised);
+      color: var(--mj-text);
+      font-size: 13px;
     }
   `,
 })

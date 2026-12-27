@@ -1,74 +1,101 @@
+// Bố cục kiểu SB Admin 2: thanh bên 240, thanh trên 64, nội dung lề 24
 ion-split-pane {
-  --side-width: 280px;
-  --side-max-width: 280px;
-  --border: 1px solid #eeeaf6;
+  --side-width: 240px;
+  --side-max-width: 240px;
+  --border: 1px solid var(--mj-line);
 }
 
 ion-menu ion-content {
-  --background: #fbfafe;
-  --color: #3d3a55;
-}
-
-nav {
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
-  padding: 32px 24px;
+  --background: var(--mj-card);
+  --color: var(--mj-text-2);
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 0 0 32px 8px;
-  color: #1e1b3a;
-  font-size: 24px;
-  font-weight: 700;
+  height: 64px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--mj-line);
+  color: var(--mj-text);
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .logo {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: #6a3fd0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--mj-r-control);
+  background: var(--mj-accent);
   color: #fff;
-  font-size: 24px;
+  font-size: 18px;
 }
 
 ion-list {
-  padding: 0;
+  padding: 12px 8px;
   background: transparent;
 }
 
 ion-item {
   --background: transparent;
-  --color: #3d3a55;
-  --border-radius: 14px;
-  --padding-start: 16px;
-  --min-height: 52px;
+  --background-hover: var(--mj-raised);
+  --background-hover-opacity: 1;
+  --color: var(--mj-text-2);
+  --border-radius: var(--mj-r-control);
+  --padding-start: 12px;
+  --min-height: 40px;
   margin-bottom: 4px;
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 500;
 
   ion-icon {
-    margin-inline-end: 14px;
-    color: inherit;
-    font-size: 22px;
+    margin-inline-end: 12px;
+    color: var(--mj-muted);
+    font-size: 18px;
   }
 
+  // Mục đang mở: nền nhích một bậc, chữ đậm hơn, icon màu nhấn
   &.selected {
-    --background: #efeafc;
-    --color: #4b2fb0;
-    font-weight: 600;
+    --background: var(--mj-raised);
+    --color: var(--mj-text);
+
+    ion-icon {
+      color: var(--mj-accent);
+    }
   }
 }
 
-.logout {
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid #e6e2f1;
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--mj-line);
+  background: var(--mj-card);
+
+  .mobile {
+    display: none;
+  }
+
+  .user {
+    margin-left: auto;
+    color: var(--mj-text-2);
+    font-size: 14px;
+  }
+
+  ion-button {
+    --color: var(--mj-text-2);
+    height: 40px;
+    margin: 0;
+    font-size: 14px;
+
+    ion-icon {
+      font-size: 18px;
+    }
+  }
 }
 
 .outlet {
@@ -77,31 +104,30 @@ ion-item {
 }
 
 ion-tab-bar {
-  --background: #fff;
-  --border: 0;
-  height: 76px;
+  --background: var(--mj-card);
+  --border: 1px solid var(--mj-line);
+  height: 72px;
   padding: 0 8px;
-  box-shadow: 0 -2px 12px rgba(60, 40, 120, 0.08);
 }
 
 ion-tab-button {
-  --color: #3d3a55;
+  --color: var(--mj-text-2);
   --color-selected: #fff;
-  --padding-top: 6px;
-  --padding-bottom: 6px;
-  --padding-start: 2px;
-  --padding-end: 2px;
-  max-width: 76px;
-  margin: 0 2px;
-  border-radius: 16px;
+  --padding-top: 8px;
+  --padding-bottom: 8px;
+  --padding-start: 4px;
+  --padding-end: 4px;
+  max-width: 120px;
+  margin: 0 4px;
+  border-radius: var(--mj-r-card);
   font-size: 12px;
 
   ion-icon {
-    font-size: 22px;
+    font-size: 20px;
   }
 
   &.tab-selected {
-    background: #6a3fd0;
+    background: var(--mj-accent);
   }
 }
 
@@ -109,5 +135,29 @@ ion-tab-button {
 @media (min-width: 992px) {
   ion-tab-bar {
     display: none;
+  }
+}
+
+// Điện thoại: thanh trên hiện logo, ẩn tên người dùng
+@media (max-width: 991px) {
+  .topbar {
+    height: 56px;
+    padding: 0 8px 0 16px;
+
+    .brand.mobile {
+      display: flex;
+      height: auto;
+      padding: 0;
+      border: 0;
+      font-size: 16px;
+    }
+
+    .user {
+      display: none;
+    }
+
+    ion-button {
+      margin-left: auto;
+    }
   }
 }

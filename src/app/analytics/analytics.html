@@ -3,7 +3,7 @@
     <header class="mj-head">
       <div>
         <h1>Thống kê</h1>
-        <p>Chi tiêu theo hũ và dự báo số ngày còn dùng được.</p>
+        <p>Chi tiêu theo hũ và dự báo số ngày còn dùng được</p>
       </div>
     </header>
     @if (notice()) {
@@ -38,42 +38,42 @@
         </div>
         <section class="mj-card">
           <h2>Chi tiết từng hũ</h2>
-          <ion-list>
+          <div class="stats">
             @for (jar of current.jars; track jar.id) {
-              <ion-item>
-                <ion-label>
-                  <h2>
-                    {{ jar.name }}
-                    @if (jar.hidden) {
-                      ({{ messages.hiddenJarLabel }})
+              <div class="stat">
+                <h3>
+                  {{ jar.name }}
+                  @if (jar.hidden) {
+                    <span class="hidden">({{ messages.hiddenJarLabel }})</span>
+                  }
+                </h3>
+                <p class="spent">
+                  Đã chi: <strong>{{ jar.spent | vnd }}</strong>
+                </p>
+                @if (jar.forecast; as forecast) {
+                  @switch (forecast.kind) {
+                    @case ('empty') {
+                      <p>{{ messages.warningLabels.empty }}</p>
                     }
-                  </h2>
-                  <p>Đã chi: {{ jar.spent | vnd }}</p>
-                  @if (jar.forecast; as forecast) {
-                    @switch (forecast.kind) {
-                      @case ('empty') {
-                        <p>{{ messages.warningLabels.empty }}</p>
-                      }
-                      @case ('noData') {
-                        <p>{{ messages.notEnoughDataToForecast }}</p>
-                      }
-                      @case ('moreThanOneYear') {
-                        <p>Còn dùng được: {{ messages.moreThanOneYear }}</p>
-                      }
-                      @case ('days') {
-                        <p>
-                          Còn {{ forecast.daysRemaining }} ngày, đến {{ date(forecast) | dayMonth }}
-                        </p>
-                      }
+                    @case ('noData') {
+                      <p>{{ messages.notEnoughDataToForecast }}</p>
                     }
-                    @if (forecast.kind !== 'empty') {
-                      <p>Tối đa mỗi ngày: {{ jar.maxPerDay ?? 0 | vnd }}</p>
+                    @case ('moreThanOneYear') {
+                      <p>Còn dùng được: {{ messages.moreThanOneYear }}</p>
+                    }
+                    @case ('days') {
+                      <p>
+                        Còn {{ forecast.daysRemaining }} ngày, đến {{ date(forecast) | dayMonth }}
+                      </p>
                     }
                   }
-                </ion-label>
-              </ion-item>
+                  @if (forecast.kind !== 'empty') {
+                    <p>Tối đa mỗi ngày: {{ jar.maxPerDay ?? 0 | vnd }}</p>
+                  }
+                }
+              </div>
             }
-          </ion-list>
+          </div>
         </section>
       } @else {
         <section class="mj-card"><p>Không có dữ liệu</p></section>

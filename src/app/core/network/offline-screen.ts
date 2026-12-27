@@ -2,20 +2,20 @@ import { MESSAGES } from '../messages';
 
 // Lúc này Angular và Ionic chưa chạy nên dựng màn hình bằng HTML thường
 const STYLE = `
-  body { margin: 0; background: #f4f4fd; color: #1e1b3a; font-family: 'Be Vietnam Pro', sans-serif; }
-  .offline { display: flex; flex-direction: column; min-height: 100vh; padding: 24px 32px; box-sizing: border-box; }
-  .offline .brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; }
-  .offline .logo { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #6a3fd0; }
+  body { margin: 0; background: var(--mj-bg); color: var(--mj-text); font-family: 'Be Vietnam Pro', sans-serif; }
+  .offline { display: flex; flex-direction: column; min-height: 100vh; padding: 24px; box-sizing: border-box; }
+  .offline .brand { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 600; }
+  .offline .logo { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--mj-r-control); background: var(--mj-accent); }
   .offline main { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-  .offline img { width: 300px; max-width: 80vw; height: auto; mix-blend-mode: darken; }
-  .offline h1 { margin: 8px 0 8px; font-size: 32px; font-weight: 700; }
-  .offline p { margin: 0 0 24px; color: #5e5a72; font-size: 17px; text-wrap: balance; }
-  .offline button { width: 260px; max-width: 100%; height: 46px; border: 0; border-radius: 12px; background: #6a3fd0;
-    color: #fff; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+  .offline img { width: 280px; max-width: 80vw; height: auto; mask-image: radial-gradient(closest-side, #000 70%, transparent); }
+  .offline h1 { margin: 8px 0; font-size: 28px; font-weight: 500; line-height: 1.15; }
+  .offline p { margin: 0 0 24px; color: var(--mj-text-2); font-size: 16px; text-wrap: balance; }
+  .offline button { width: 240px; max-width: 100%; height: 44px; border: 0; border-radius: var(--mj-r-control); background: var(--mj-accent);
+    color: #fff; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
   @media (max-width: 599px) {
-    .offline { padding: 20px; }
-    .offline h1 { font-size: 26px; }
-    .offline p { font-size: 15px; }
+    .offline { padding: 16px; }
+    .offline h1 { font-size: 24px; }
+    .offline p { font-size: 14px; }
     .offline img { width: 240px; }
   }
 `;

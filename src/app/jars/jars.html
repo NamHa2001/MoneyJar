@@ -3,7 +3,7 @@
     <header class="mj-head">
       <div>
         <h1>Quản lý hũ</h1>
-        <p>Chia thu nhập vào các hũ theo tỷ lệ.</p>
+        <p>Chia thu nhập vào các hũ theo tỷ lệ</p>
       </div>
       <ion-button fill="outline" (click)="router.navigateByUrl('/transfer')">Chuyển hũ</ion-button>
     </header>
@@ -70,10 +70,14 @@
       <ion-spinner aria-label="Đang tải" />
     }
 
-    <ion-modal [isOpen]="!!editing()" (didDismiss)="confirmingRemove() || editing.set(null)">
+    <ion-modal
+      class="jar-modal"
+      [isOpen]="!!editing()"
+      (didDismiss)="confirmingRemove() || editing.set(null)"
+    >
       <ng-template>
         @if (editing(); as jar) {
-          <ion-content class="ion-padding">
+          <ion-content class="jar-edit">
             <ion-input
               label="Tên hũ"
               labelPlacement="stacked"
