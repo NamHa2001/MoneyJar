@@ -1,0 +1,113 @@
+ion-split-pane {
+  --side-width: 280px;
+  --side-max-width: 280px;
+  --border: 1px solid #eeeaf6;
+}
+
+ion-menu ion-content {
+  --background: #fbfafe;
+  --color: #3d3a55;
+}
+
+nav {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 32px 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 32px 8px;
+  color: #1e1b3a;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #6a3fd0;
+  color: #fff;
+  font-size: 24px;
+}
+
+ion-list {
+  padding: 0;
+  background: transparent;
+}
+
+ion-item {
+  --background: transparent;
+  --color: #3d3a55;
+  --border-radius: 14px;
+  --padding-start: 16px;
+  --min-height: 52px;
+  margin-bottom: 4px;
+  font-size: 17px;
+  font-weight: 500;
+
+  ion-icon {
+    margin-inline-end: 14px;
+    color: inherit;
+    font-size: 22px;
+  }
+
+  &.selected {
+    --background: #efeafc;
+    --color: #4b2fb0;
+    font-weight: 600;
+  }
+}
+
+.logout {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #e6e2f1;
+}
+
+.outlet {
+  position: relative;
+  flex: 1;
+}
+
+ion-tab-bar {
+  --background: #fff;
+  --border: 0;
+  height: 76px;
+  padding: 0 8px;
+  box-shadow: 0 -2px 12px rgba(60, 40, 120, 0.08);
+}
+
+ion-tab-button {
+  --color: #3d3a55;
+  --color-selected: #fff;
+  --padding-top: 6px;
+  --padding-bottom: 6px;
+  --padding-start: 2px;
+  --padding-end: 2px;
+  max-width: 76px;
+  margin: 0 2px;
+  border-radius: 16px;
+  font-size: 12px;
+
+  ion-icon {
+    font-size: 22px;
+  }
+
+  &.tab-selected {
+    background: #6a3fd0;
+  }
+}
+
+// Máy tính đã có menu trái nên ẩn thanh tab
+@media (min-width: 992px) {
+  ion-tab-bar {
+    display: none;
+  }
+}
