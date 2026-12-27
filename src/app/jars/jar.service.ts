@@ -27,8 +27,8 @@ export class JarService {
     return { drafts: sortJars(drafts), removedIds: [], planVersion: profile.planVersion };
   }
 
-  async loadTemplates(): Promise<JarTemplate[]> {
-    return (await getDocs(jarTemplatesCol(this.db))).docs.map((d) => d.data());
+  async loadTemplates(): Promise<(JarTemplate & { id: string })[]> {
+    return (await getDocs(jarTemplatesCol(this.db))).docs.map((d) => ({ id: d.id, ...d.data() }));
   }
 
   // Sinh ID trước khi ghi để lần gửi lại dùng cùng ID (SRS A.5)
