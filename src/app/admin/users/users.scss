@@ -1,0 +1,101 @@
+.total {
+  margin: 0 0 16px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+// Mỗi người một dòng: tên và email, ngày đăng ký, vai trò, thao tác
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px 110px 170px;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--mj-line);
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  strong,
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  strong {
+    font-size: 15px;
+  }
+
+  span {
+    color: var(--mj-text-2);
+    font-size: 14px;
+  }
+}
+
+.date {
+  color: var(--mj-text-2);
+  font-size: 14px;
+}
+
+.role {
+  justify-self: start;
+  padding: 3px 8px;
+  border-radius: var(--mj-r-tag);
+  background: var(--mj-raised);
+  color: var(--mj-text-2);
+  font-size: 12px;
+  font-weight: 500;
+
+  &.admin {
+    background: var(--mj-accent);
+    color: #fff;
+  }
+}
+
+.me {
+  color: var(--mj-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.empty {
+  margin: 8px 0;
+  color: var(--mj-text-2);
+}
+
+.more {
+  margin-top: 16px;
+}
+
+ion-spinner {
+  display: block;
+  margin: 12px auto;
+}
+
+@media (max-width: 767px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+  }
+
+  .date {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 13px;
+  }
+
+  .role {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  ion-button,
+  .me {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}

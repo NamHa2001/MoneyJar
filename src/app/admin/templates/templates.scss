@@ -1,0 +1,179 @@
+.templates {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+
+  .mj-card {
+    margin-bottom: 0;
+  }
+}
+
+.template .top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.count {
+  flex-shrink: 0;
+  color: var(--mj-text-2);
+  font-size: 14px;
+}
+
+.jars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+// Chip mỗi hũ, nền nhạt cùng màu hũ
+.jar,
+.pick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--mj-r-tag);
+  font-size: 13px;
+
+  &::before {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0.1;
+    content: '';
+  }
+
+  span {
+    color: var(--mj-text);
+  }
+}
+
+.empty {
+  margin: 0;
+  color: var(--mj-text-2);
+}
+
+ion-spinner {
+  display: block;
+  margin: 24px auto;
+}
+
+.template-modal {
+  --border-radius: var(--mj-r-panel);
+  --width: min(640px, 100%);
+  --height: min(760px, 100%);
+}
+
+.template-edit {
+  --background: #fff;
+  --color: var(--mj-text);
+  --padding-top: 24px;
+  --padding-bottom: 24px;
+  --padding-start: 20px;
+  --padding-end: 20px;
+
+  h2 {
+    margin: 0 0 16px;
+    font-size: 20px;
+    font-weight: 500;
+  }
+
+  ion-input {
+    --border-radius: var(--mj-r-control);
+    --border-color: var(--mj-line);
+    --highlight-color-focused: var(--mj-accent);
+    margin-bottom: 12px;
+  }
+
+  ion-button {
+    --border-radius: var(--mj-r-control);
+    --box-shadow: none;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}
+
+.list-head {
+  display: flex;
+  justify-content: space-between;
+  margin: 4px 0 8px;
+  font-size: 15px;
+
+  .bad {
+    color: var(--mj-negative);
+  }
+}
+
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.pick {
+  border: 2px solid transparent;
+  background: none;
+  cursor: pointer;
+
+  &.selected {
+    border-color: currentColor;
+  }
+
+  &.add {
+    color: var(--mj-accent);
+  }
+}
+
+.jar-edit {
+  padding: 16px;
+  border: 1px solid var(--mj-line);
+  border-radius: var(--mj-r-card);
+  background: var(--mj-bg);
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 120px;
+    gap: 12px;
+  }
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+
+.choice {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--mj-raised);
+  color: var(--mj-text-2);
+  font-size: 16px;
+
+  &.selected {
+    border-color: var(--mj-text);
+    box-shadow: 0 0 0 2px #fff inset;
+  }
+}
+
+.error {
+  color: var(--mj-negative);
+  font-size: 14px;
+}

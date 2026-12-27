@@ -1,0 +1,39 @@
+// Mỗi hũ một ô số liệu
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.stat {
+  padding: 16px;
+  border: 1px solid var(--mj-line);
+  border-radius: var(--mj-r-card);
+  background: var(--mj-bg);
+
+  h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .hidden {
+    color: var(--mj-muted);
+    font-weight: 400;
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: var(--mj-text-2);
+    font-size: 14px;
+  }
+
+  .spent {
+    color: var(--mj-text);
+    font-size: 15px;
+
+    strong {
+      font-size: 18px;
+    }
+  }
+}

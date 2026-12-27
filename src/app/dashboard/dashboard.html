@@ -1,31 +1,74 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>Trang chủ</ion-title>
-    <ion-buttons slot="end">
-      <ion-button data-testid="logout" style="text-transform: none" (click)="logout()">
-        Đăng xuất
-      </ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
-
-<ion-content class="ion-padding">
-  @if (notice()) {
-    <app-notice-box [heading]="notice()" />
-  }
-
-  @if (jars(); as list) {
-    <p>Tổng số dư</p>
-    <h1>{{ total() | vnd }}</h1>
-
-    <ion-button routerLink="/expense">Ghi chi</ion-button>
-    <ion-button routerLink="/income" fill="outline">Ghi thu</ion-button>
-
-    @for (jar of list; track jar.id) {
-      <app-jar-card [jar]="jar" (menu)="router.navigateByUrl('/jars')" />
-      <app-warning-label [status]="status(jar.balance, jar.availableBudget)" />
-    } @empty {
-      <ion-button expand="block" routerLink="/jars">Tạo hũ</ion-button>
+<ion-content>
+  <div class="page">
+    @if (notice()) {
+      <app-notice-box [heading]="notice()" />
     }
-  }
+
+    @if (jars(); as list) {
+      <ion-card class="balance">
+        <div class="text">
+          <p>Tổng số dư</p>
+          <strong>{{ total() | vnd }}</strong>
+          <span>{{ summary() }}</span>
+          <div class="actions">
+            <ion-button class="income" routerLink="/income">
+              <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>
+              Ghi thu
+            </ion-button>
+            <ion-button class="expense" routerLink="/expense">
+              <ion-icon slot="start" name="remove" aria-hidden="true"></ion-icon>
+              Ghi chi
+            </ion-button>
+          </div>
+        </div>
+        <img src="images/home-piggy.webp" alt="" width="768" height="512" />
+      </ion-card>
+
+      <div class="section">
+        <h2>Các hũ của bạn</h2>
+        @if (list.length) {
+          <a routerLink="/jars">
+            Quản lý hũ
+            <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
+          </a>
+        }
+      </div>
+
+      @if (list.length) {
+        <div class="jars">
+          @for (jar of list; track jar.id) {
+            <ion-card button class="jar" routerLink="/jars">
+              <div class="row">
+                <span class="tile" [style.color]="jar.color">
+                  <ion-icon [name]="jar.icon" aria-hidden="true"></ion-icon>
+                </span>
+                <div class="info">
+                  <div class="top">
+                    <span class="name">{{ jar.name }}</span>
+                    <app-warning-label [status]="status(jar.balance, jar.availableBudget)" />
+                  </div>
+                  <strong>{{ jar.balance | vnd }}</strong>
+                  <ion-progress-bar
+                    [value]="progress(jar)"
+                    [style.--progress-background]="jar.color"
+                  ></ion-progress-bar>
+                  <small>Ngân sách tháng {{ jar.availableBudget | vnd }}</small>
+                </div>
+              </div>
+            </ion-card>
+          }
+        </div>
+      } @else {
+        <ion-card class="no-jars">
+          <span class="tile"><ion-icon name="wallet-outline" aria-hidden="true"></ion-icon></span>
+          <h3>Bạn chưa có hũ nào</h3>
+          <p>Tạo các hũ để chia tiền sinh hoạt mỗi tháng</p>
+          <ion-button routerLink="/jars">
+            <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>
+            Tạo hũ
+          </ion-button>
+        </ion-card>
+      }
+    }
+  </div>
 </ion-content>

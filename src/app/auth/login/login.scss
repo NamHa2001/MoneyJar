@@ -1,24 +1,51 @@
 ion-content {
-  --background: #faf7ff;
-  --color: #22104f;
+  --background: var(--mj-bg);
+  --color: var(--mj-text);
+}
+
+.page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: 32px;
+}
+
+.card {
+  display: grid;
+  grid-template-areas:
+    'brand art'
+    'form art';
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr;
+  gap: 0 40px;
+  width: 100%;
+  max-width: 1080px;
+  padding: 32px;
+  border-radius: var(--mj-r-panel);
+  background: #fff;
+  border: 1px solid var(--mj-line);
+  box-shadow: var(--mj-shadow-float);
 }
 
 main {
-  max-width: 420px;
+  grid-area: form;
+  width: 100%;
+  max-width: 400px;
   margin: 0 auto;
-  padding: 24px 16px;
-}
-
-.brand,
-.heading,
-.options {
-  display: flex;
-  align-items: center;
+  padding: 8px 0;
 }
 
 .brand {
-  gap: 8px;
-  font-weight: 700;
+  grid-area: brand;
+  width: 100%;
+  max-width: 400px;
+  margin: 8px auto 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .logo {
@@ -26,31 +53,25 @@ main {
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 8px;
-  background: #6744c4;
+  border-radius: var(--mj-r-control);
+  background: var(--mj-accent);
   color: #fff;
+  font-size: 18px;
 }
 
 .heading {
-  justify-content: space-between;
-  gap: 12px;
-  margin: 24px 0;
+  margin: 20px 0;
 
   h1 {
     margin: 0 0 8px;
-    font-size: 24px;
+    font-size: 32px;
     font-weight: 700;
   }
 
   p {
     margin: 0;
-    font-size: 14px;
-  }
-
-  > ion-icon {
-    flex-shrink: 0;
-    font-size: 56px;
-    color: #6744c4;
+    color: var(--mj-text-2);
+    font-size: 15px;
   }
 }
 
@@ -59,68 +80,250 @@ main {
 
   span {
     display: block;
-    margin-bottom: 4px;
+    margin-bottom: 8px;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
   }
 
   ion-input {
     --padding-start: 12px;
-    --padding-end: 12px;
-    min-height: 48px;
-    border: 1px solid #ddd5f0;
-    border-radius: 8px;
-    font-size: 16px;
+    --padding-end: 8px;
+    --placeholder-color: var(--mj-muted);
+    --placeholder-opacity: 1;
+    min-height: 44px;
+    border: 1px solid var(--mj-line);
+    border-radius: var(--mj-r-control);
+    background: #fff;
+    font-size: 15px;
   }
 }
 
 .options {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
   font-size: 14px;
 }
 
 ion-checkbox {
-  --checkbox-background-checked: #6744c4;
-  --border-color-checked: #6744c4;
+  --size: 18px;
+  --border-radius: 4px;
+  --checkbox-background-checked: var(--mj-accent);
+  --border-color-checked: var(--mj-accent);
   --checkmark-color: #fff;
 }
 
 .link {
+  padding: 0;
   background: none;
-  color: #6744c4;
+  color: var(--mj-accent);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 ion-button {
-  --background: #6744c4;
+  --background: var(--mj-accent);
   --color: #fff;
-  --border-radius: 8px;
+  --border-radius: var(--mj-r-control);
   --box-shadow: none;
-  height: 48px;
+  height: 44px;
   margin: 0 0 12px;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
 
   &[fill='outline'] {
-    --background: transparent;
-    --border-color: #6744c4;
-    --color: #6744c4;
+    --background: #fff;
+    --border-color: var(--mj-accent);
+    --border-width: 1.5px;
+    --color: var(--mj-accent);
+  }
+
+  &.google {
+    --border-color: var(--mj-line);
+    --color: var(--mj-text);
+
+    ion-icon {
+      margin-inline-end: 8px;
+      font-size: 20px;
+    }
+  }
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 12px;
+  color: var(--mj-text-2);
+  font-size: 13px;
+
+  &::before,
+  &::after {
+    flex: 1;
+    height: 1px;
+    background: var(--mj-line);
+    content: '';
+  }
+}
+
+.switch {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 14px;
+}
+
+.support {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--mj-line);
+  text-align: center;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    color: var(--mj-text);
+    font-size: 14px;
+  }
+
+  ion-icon {
+    font-size: 18px;
+  }
+
+  p {
+    margin: 8px 0 0;
+    color: var(--mj-text-2);
+    font-size: 13px;
   }
 }
 
 .error {
-  color: #b3261e;
+  color: var(--mj-negative);
   font-size: 14px;
 }
 
 .note {
   margin-bottom: 12px;
-  padding: 16px;
-  border: 1px solid #ddd5f0;
-  border-radius: 8px;
+  padding: 12px 16px;
+  border-radius: var(--mj-r-card);
+  background: var(--mj-raised);
   font-size: 14px;
+}
+
+.info {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+  color: var(--mj-text-2);
+  line-height: 1.45;
+
+  ion-icon {
+    flex-shrink: 0;
+    margin-top: 1px;
+    font-size: 20px;
+  }
+}
+
+.art {
+  grid-area: art;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  border-radius: var(--mj-r-panel);
+  background: #ede9fd;
+  text-align: center;
+
+  h2 {
+    margin: 0;
+    color: var(--mj-text);
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: pre-line;
+  }
+
+  // Nền ảnh gần trùng màu khung, darken để không lộ viền ảnh
+  img {
+    width: 82%;
+    max-width: 380px;
+    height: auto;
+    mix-blend-mode: darken;
+  }
+}
+
+// Điện thoại và máy tính bảng dọc: hình thu nhỏ nằm trên form
+@media (max-width: 899px) {
+  ion-content {
+    --background: #fff;
+  }
+
+  .page {
+    align-items: flex-start;
+    padding: 0;
+  }
+
+  .card {
+    grid-template-areas:
+      'brand'
+      'art'
+      'form';
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    gap: 0;
+    padding: 20px 20px 28px;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .brand {
+    margin-top: 0;
+  }
+
+  .art {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    max-width: 400px;
+    margin: 20px auto 0;
+    padding: 16px 12px 16px 20px;
+    border-radius: var(--mj-r-panel);
+    text-align: left;
+
+    h2 {
+      font-size: 18px;
+    }
+
+    img {
+      width: 120px;
+      flex-shrink: 0;
+    }
+
+    &.image-only {
+      justify-content: center;
+      padding: 8px;
+
+      img {
+        width: 150px;
+      }
+    }
+  }
+
+  .heading {
+    margin: 24px 0 16px;
+
+    h1 {
+      font-size: 24px;
+    }
+
+    p {
+      font-size: 14px;
+    }
+  }
 }

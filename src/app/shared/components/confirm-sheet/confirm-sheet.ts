@@ -7,7 +7,7 @@ import { IonButton, IonModal } from '@ionic/angular';
   template: `
     <ion-modal [isOpen]="isOpen()" (willPresent)="onPresent()" (didDismiss)="onDismiss($event)">
       <ng-template>
-        <div class="sheet ion-padding">
+        <div class="sheet">
           <h2>{{ heading() }}</h2>
           <p>{{ message() }}</p>
           <ion-button
@@ -26,18 +26,52 @@ import { IonButton, IonModal } from '@ionic/angular';
     </ion-modal>
   `,
   styles: `
+    // Mở chồng lên cửa sổ khác vẫn có nền mờ và bóng để tách lớp
     ion-modal {
       --height: auto;
-      --border-radius: 20px 20px 0 0;
+      --border-radius: var(--mj-r-panel) var(--mj-r-panel) 0 0;
+      --backdrop-opacity: 0.4;
+      --box-shadow: 0 16px 48px rgba(0, 0, 0, 0.12);
       align-items: flex-end;
     }
 
     .sheet {
+      padding: 24px 20px 20px;
+      color: var(--mj-text);
       text-align: center;
     }
 
+    h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 500;
+    }
+
+    p {
+      margin: 0 0 20px;
+      color: var(--mj-text-2);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
     ion-button {
+      --border-radius: var(--mj-r-control);
+      --box-shadow: none;
+      height: 44px;
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: 0;
       text-transform: none;
+    }
+
+    // Máy tính: hiện giữa màn hình thay vì trượt từ dưới lên
+    @media (min-width: 768px) {
+      ion-modal {
+        --width: 420px;
+        --border-radius: var(--mj-r-panel);
+        align-items: center;
+      }
     }
   `,
 })

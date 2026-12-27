@@ -2,21 +2,22 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
   IonButton,
-  IonButtons,
+  IonCard,
   IonContent,
-  IonHeader,
-  IonTitle,
-  IonToolbar,
+  IonIcon,
+  IonProgressBar,
   NavController,
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { add, chevronForward, logOutOutline, remove, wallet, walletOutline } from 'ionicons/icons';
 import { AuthService } from '../core/auth/auth-service';
 import { FIREBASE_AUTH } from '../core/firebase/firebase';
+import { registerJarIcons } from '../core/icons';
 import { jarStatus } from '../core/logic/jar-status';
 import { MESSAGES } from '../core/messages';
 import { NetworkStatus } from '../core/network/network-status';
 import { JarDraft } from '../jars/jar-plan';
 import { JarService } from '../jars/jar.service';
-import { JarCard } from '../shared/components/jar-card/jar-card';
 import { NoticeBox } from '../shared/components/notice-box/notice-box';
 import { WarningLabel } from '../shared/components/warning-label/warning-label';
 import { VndPipe } from '../shared/pipes/vnd.pipe';
@@ -25,18 +26,17 @@ import { VndPipe } from '../shared/pipes/vnd.pipe';
   selector: 'app-dashboard',
   imports: [
     IonButton,
-    IonButtons,
+    IonCard,
     IonContent,
-    IonHeader,
-    IonTitle,
-    IonToolbar,
-    JarCard,
+    IonIcon,
+    IonProgressBar,
     NoticeBox,
     RouterLink,
     VndPipe,
     WarningLabel,
   ],
   templateUrl: './dashboard.html',
+  styleUrl: './dashboard.scss',
 })
 export class DashboardPage {
   private readonly auth = inject(FIREBASE_AUTH);
@@ -50,6 +50,30 @@ export class DashboardPage {
   readonly notice = signal('');
   readonly total = computed(() => (this.jars() ?? []).reduce((sum, j) => sum + j.balance, 0));
   readonly status = jarStatus;
+  // Số hũ không còn ở mức Ổn định
+  readonly attention = computed(
+    () =>
+      (this.jars() ?? []).filter((j) => jarStatus(j.balance, j.availableBudget) !== 'ok').length,
+  );
+  // Dòng dưới số dư: số hũ và số hũ cần chú ý
+  readonly summary = computed(() => {
+    const count = this.jars()?.length ?? 0;
+    if (!count) return 'Chưa có hũ nào';
+    const warn = this.attention();
+    return `${count} hũ hoạt động · ${warn ? warn + ' hũ cần chú ý' : 'tất cả đều ổn định'}`;
+  });
+
+  constructor() {
+    addIcons({ add, chevronForward, logOutOutline, remove, wallet, walletOutline });
+    registerJarIcons();
+  }
+
+  // Phần còn lại so với ngân sách tháng, dùng cho thanh tiến độ
+  progress(jar: JarDraft): number {
+    return jar.availableBudget > 0
+      ? Math.min(1, Math.max(0, jar.balance / jar.availableBudget))
+      : 0;
+  }
 
   // navigateRoot bỏ các trang đang giữ trong bộ nhớ, không để lộ số dư của tài khoản cũ
   async logout(): Promise<void> {

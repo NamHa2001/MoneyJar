@@ -10,20 +10,21 @@ export type WarningStatus = keyof typeof MESSAGES.warningLabels;
   styles: `
     :host {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 3px 8px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 600;
+      white-space: nowrap;
+      font-weight: 500;
     }
 
     :host(.empty) {
-      background: #fde2e2;
-      color: #9b1c1c;
+      background: #fce3ea;
+      color: #d02a50;
     }
 
     :host(.critical) {
-      background: #ffe8d5;
-      color: #9a3412;
+      background: #fde7e1;
+      color: #d9481e;
     }
 
     :host(.low) {
@@ -32,8 +33,8 @@ export type WarningStatus = keyof typeof MESSAGES.warningLabels;
     }
 
     :host(.ok) {
-      background: #dcfce7;
-      color: #166534;
+      background: #e2f4e7;
+      color: #1e8a44;
     }
   `,
 })

@@ -14,11 +14,13 @@ import { Component, input } from '@angular/core';
       display: flex;
       flex-direction: column;
       gap: 4px;
-      padding: 12px;
-      border: 1px solid #f5d565;
-      border-radius: 8px;
-      background: #fff3c4;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      border: 1px solid #f5e3b3;
+      border-radius: var(--mj-r-card);
+      background: #fff7e0;
       color: #6b4e00;
+      font-size: 15px;
     }
   `,
 })

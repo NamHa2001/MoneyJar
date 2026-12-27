@@ -1,0 +1,49 @@
+<ion-split-pane contentId="main" when="lg">
+  <ion-menu contentId="main" menuId="main" type="overlay" [swipeGesture]="false">
+    <ion-content>
+      <div class="brand">
+        <span class="logo"><ion-icon name="wallet" aria-hidden="true"></ion-icon></span>
+        MoneyJar
+      </div>
+      <ion-list lines="none">
+        @for (page of pages; track page.url) {
+          <ion-item button [detail]="false" [routerLink]="page.url" routerLinkActive="selected">
+            <ion-icon slot="start" [name]="page.icon" aria-hidden="true"></ion-icon>
+            <ion-label>{{ page.label }}</ion-label>
+          </ion-item>
+        }
+      </ion-list>
+    </ion-content>
+  </ion-menu>
+
+  <div class="ion-page" id="main">
+    <header class="topbar">
+      <div class="brand mobile">
+        <span class="logo"><ion-icon name="wallet" aria-hidden="true"></ion-icon></span>
+        MoneyJar
+      </div>
+      <span class="user">{{ userName() }}</span>
+      <ion-button fill="clear" data-testid="logout" (click)="logout()">
+        <ion-icon slot="start" name="log-out-outline" aria-hidden="true"></ion-icon>
+        Đăng xuất
+      </ion-button>
+    </header>
+
+    <div class="outlet">
+      <ion-router-outlet></ion-router-outlet>
+    </div>
+
+    <ion-tab-bar>
+      @for (page of pages; track page.url) {
+        <ion-tab-button
+          [tab]="page.url"
+          [selected]="isActive(page.url)"
+          (click)="router.navigateByUrl(page.url)"
+        >
+          <ion-icon [name]="page.icon" aria-hidden="true"></ion-icon>
+          <ion-label>{{ page.label }}</ion-label>
+        </ion-tab-button>
+      }
+    </ion-tab-bar>
+  </div>
+</ion-split-pane>

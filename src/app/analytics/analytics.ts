@@ -1,15 +1,5 @@
 import { Component, ElementRef, OnDestroy, effect, inject, signal, viewChild } from '@angular/core';
-import {
-  IonContent,
-  IonHeader,
-  IonItem,
-  IonLabel,
-  IonList,
-  IonSelect,
-  IonSelectOption,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/angular';
+import { IonContent, IonSelect, IonSelectOption } from '@ionic/angular';
 import { BarController, BarElement, CategoryScale, Chart, LinearScale, Tooltip } from 'chart.js';
 import { FIREBASE_AUTH } from '../core/firebase/firebase';
 import { Forecast } from '../core/logic/forecast';
@@ -25,21 +15,9 @@ Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
 
 @Component({
   selector: 'app-analytics',
-  imports: [
-    DayMonthPipe,
-    IonContent,
-    IonHeader,
-    IonItem,
-    IonLabel,
-    IonList,
-    IonSelect,
-    IonSelectOption,
-    IonTitle,
-    IonToolbar,
-    NoticeBox,
-    VndPipe,
-  ],
+  imports: [DayMonthPipe, IonContent, IonSelect, IonSelectOption, NoticeBox, VndPipe],
   templateUrl: './analytics.html',
+  styleUrl: './analytics.scss',
 })
 export class AnalyticsPage implements OnDestroy {
   private readonly auth = inject(FIREBASE_AUTH);
@@ -66,7 +44,13 @@ export class AnalyticsPage implements OnDestroy {
         type: 'bar',
         data: {
           labels: jars.map((j) => j.name),
-          datasets: [{ data: jars.map((j) => j.spent), backgroundColor: jars.map((j) => j.color) }],
+          datasets: [
+            {
+              data: jars.map((j) => j.spent),
+              backgroundColor: jars.map((j) => j.color),
+              borderRadius: 6,
+            },
+          ],
         },
       });
     });
@@ -80,7 +64,9 @@ export class AnalyticsPage implements OnDestroy {
         type: 'bar',
         data: {
           labels: weeks.map((w) => w.label),
-          datasets: [{ data: weeks.map((w) => w.amount), backgroundColor: '#2563EB' }],
+          datasets: [
+            { data: weeks.map((w) => w.amount), backgroundColor: '#6a3fd0', borderRadius: 6 },
+          ],
         },
       });
     });

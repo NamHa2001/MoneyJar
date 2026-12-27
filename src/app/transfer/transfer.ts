@@ -2,15 +2,12 @@ import { Component, computed, inject, signal } from '@angular/core';
 import {
   IonButton,
   IonContent,
-  IonHeader,
   IonInput,
   IonItem,
   IonLabel,
   IonList,
   IonSelect,
   IonSelectOption,
-  IonTitle,
-  IonToolbar,
 } from '@ionic/angular';
 import { QueryDocumentSnapshot } from 'firebase/firestore';
 import { AuthService } from '../core/auth/auth-service';
@@ -33,15 +30,12 @@ import { TransferService } from './transfer.service';
     ConfirmSheet,
     IonButton,
     IonContent,
-    IonHeader,
     IonInput,
     IonItem,
     IonLabel,
     IonList,
     IonSelect,
     IonSelectOption,
-    IonTitle,
-    IonToolbar,
     MoneyInput,
     DayMonthPipe,
     VndPipe,

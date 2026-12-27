@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { AdminSession } from '../../core/admin/admin-session';
 import { AuthService } from '../../core/auth/auth-service';
 import { MESSAGES } from '../../core/messages';
 import { LoginPage } from './login';
@@ -10,6 +11,7 @@ describe('LoginPage khi đã đăng nhập', () => {
     const user = { uid: 'u1' };
     TestBed.configureTestingModule({
       providers: [
+        { provide: AdminSession, useValue: { kind: async () => 'user' } },
         { provide: Router, useValue: { navigateByUrl: async (url: string) => visited.push(url) } },
         {
           provide: AuthService,

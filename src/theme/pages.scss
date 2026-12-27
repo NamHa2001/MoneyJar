@@ -1,0 +1,191 @@
+// Kiểu chung cho mọi trang, đối chiếu skill unslop: lưới 4px, chữ 400/500, bo theo cỡ
+body {
+  color: var(--mj-text);
+  font-variant-numeric: tabular-nums;
+}
+
+// normalize.css của Ionic nạp sau và đặt b, strong là bold nên cần chọn qua body
+body :is(h1, h2, h3, b, strong) {
+  font-weight: 600;
+}
+
+ion-button {
+  --border-radius: var(--mj-r-control);
+  --box-shadow: none;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+// Bố cục các trang sau đăng nhập (trừ Trang chủ)
+ion-content.mj-content {
+  --background: var(--mj-bg);
+  --color: var(--mj-text);
+}
+
+.mj-page {
+  max-width: 1600px;
+  padding: 24px;
+
+  ion-button {
+    min-height: 40px;
+    font-size: 14px;
+  }
+
+  // Nút viền: nền trắng, viền và chữ tím như ảnh mẫu
+  ion-button[fill='outline'] {
+    --background: var(--mj-card);
+    --background-hover: var(--mj-accent-soft);
+    --background-hover-opacity: 1;
+    --border-color: var(--mj-accent);
+    --border-width: 1.5px;
+    --color: var(--mj-accent);
+  }
+
+  ion-input[fill='outline'],
+  ion-select[fill='outline'] {
+    --border-radius: var(--mj-r-control);
+    --border-color: var(--mj-line);
+    --highlight-color-focused: var(--mj-accent);
+    --background: var(--mj-card);
+  }
+
+  ion-list {
+    padding: 0;
+    background: transparent;
+  }
+
+  ion-item {
+    --background: transparent;
+    --padding-start: 0;
+    --inner-padding-end: 0;
+    --border-color: var(--mj-line);
+  }
+
+  h2 {
+    margin: 0 0 16px;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  p[role='alert'] {
+    color: var(--mj-negative);
+  }
+
+  p[role='status'] {
+    color: #16a34a;
+    font-weight: 500;
+  }
+}
+
+.mj-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+
+  h1 {
+    margin: 0 0 4px;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  p {
+    margin: 0;
+    color: var(--mj-text-2);
+    font-size: 14px;
+  }
+
+  > ion-button {
+    flex-shrink: 0;
+    margin: 0;
+    white-space: nowrap;
+  }
+}
+
+.mj-card > :first-child {
+  margin-top: 0;
+}
+
+.mj-card {
+  margin-bottom: 24px;
+  padding: 20px;
+  border: 1px solid var(--mj-line);
+  border-radius: var(--mj-r-card);
+  background: var(--mj-card);
+  box-shadow: var(--mj-shadow-sm);
+}
+
+// Form bên trái, lịch sử bên phải
+.mj-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+
+  > .mj-card {
+    margin-bottom: 0;
+  }
+}
+
+// Biểu đồ chính rộng 2/3, biểu đồ phụ hẹp hơn
+.mj-charts {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  margin-bottom: 24px;
+}
+
+.mj-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0 12px;
+}
+
+.mj-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+.mj-narrow {
+  max-width: 560px;
+}
+
+@media (max-width: 991px) {
+  .mj-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .mj-page {
+    padding: 16px;
+  }
+
+  .mj-head {
+    margin-bottom: 16px;
+
+    h1 {
+      font-size: 20px;
+    }
+
+    p {
+      font-size: 13px;
+    }
+  }
+
+  .mj-card {
+    margin-bottom: 16px;
+    padding: 16px;
+  }
+
+  .mj-actions {
+    grid-template-columns: 1fr;
+  }
+}
