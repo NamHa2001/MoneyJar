@@ -1,6 +1,24 @@
+import { addIcons } from 'ionicons';
+import {
+  arrowDown,
+  checkmark,
+  createOutline,
+  searchOutline,
+  timeOutline,
+  walletOutline,
+} from 'ionicons/icons';
 import { Component, computed, inject, signal } from '@angular/core';
 import { QueryDocumentSnapshot } from 'firebase/firestore';
-import { IonButton, IonContent, IonInput, IonItem, IonLabel, IonList } from '@ionic/angular';
+import {
+  IonButton,
+  IonContent,
+  IonIcon,
+  IonImg,
+  IonInput,
+  IonItem,
+  IonLabel,
+  IonList,
+} from '@ionic/angular';
 import { AuthService } from '../core/auth/auth-service';
 import { DeleteService, Shortfall } from '../core/delete/delete.service';
 import { runDelete } from '../core/delete/run-delete';
@@ -23,6 +41,8 @@ import { AllocationRow, IncomeService } from './income.service';
     ConfirmSheet,
     IonButton,
     IonContent,
+    IonIcon,
+    IonImg,
     IonInput,
     IonItem,
     IonLabel,
@@ -34,6 +54,10 @@ import { AllocationRow, IncomeService } from './income.service';
   templateUrl: './income.html',
 })
 export class IncomePage {
+  constructor() {
+    addIcons({ arrowDown, checkmark, createOutline, searchOutline, timeOutline, walletOutline });
+  }
+
   private readonly authService = inject(AuthService);
   private readonly incomeService = inject(IncomeService);
   private readonly deleteService = inject(DeleteService);

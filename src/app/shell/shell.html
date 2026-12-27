@@ -1,18 +1,24 @@
 <ion-split-pane contentId="main" when="lg">
   <ion-menu contentId="main" menuId="main" type="overlay" [swipeGesture]="false">
     <ion-content>
-      <div class="brand">
-        <span class="logo"><ion-icon name="wallet" aria-hidden="true"></ion-icon></span>
-        MoneyJar
+      <div class="side">
+        <div class="brand">
+          <span class="logo"><ion-icon name="wallet" aria-hidden="true"></ion-icon></span>
+          <span>Money<span class="jar">Jar</span></span>
+        </div>
+        <ion-list lines="none">
+          @for (page of pages; track page.url) {
+            <ion-item button [detail]="false" [routerLink]="page.url" routerLinkActive="selected">
+              <ion-icon slot="start" [name]="page.icon" aria-hidden="true"></ion-icon>
+              <ion-label>{{ page.label }}</ion-label>
+            </ion-item>
+          }
+        </ion-list>
+        <div class="promo">
+          <ion-img src="images/3d/icon-wallet-sprout.webp" alt=""></ion-img>
+          <p>Tiết kiệm hôm nay,<br />an tâm ngày mai</p>
+        </div>
       </div>
-      <ion-list lines="none">
-        @for (page of pages; track page.url) {
-          <ion-item button [detail]="false" [routerLink]="page.url" routerLinkActive="selected">
-            <ion-icon slot="start" [name]="page.icon" aria-hidden="true"></ion-icon>
-            <ion-label>{{ page.label }}</ion-label>
-          </ion-item>
-        }
-      </ion-list>
     </ion-content>
   </ion-menu>
 
@@ -20,9 +26,12 @@
     <header class="topbar">
       <div class="brand mobile">
         <span class="logo"><ion-icon name="wallet" aria-hidden="true"></ion-icon></span>
-        MoneyJar
+        <span>Money<span class="jar">Jar</span></span>
       </div>
-      <span class="user">{{ userName() }}</span>
+      <div class="user">
+        <span class="avatar">{{ initials() }}</span>
+        <strong>{{ userName() }}</strong>
+      </div>
       <ion-button fill="clear" data-testid="logout" (click)="logout()">
         <ion-icon slot="start" name="log-out-outline" aria-hidden="true"></ion-icon>
         Đăng xuất
@@ -33,13 +42,9 @@
       <ion-router-outlet></ion-router-outlet>
     </div>
 
-    <ion-tab-bar>
+    <ion-tab-bar [selectedTab]="currentTab()">
       @for (page of pages; track page.url) {
-        <ion-tab-button
-          [tab]="page.url"
-          [selected]="isActive(page.url)"
-          (click)="router.navigateByUrl(page.url)"
-        >
+        <ion-tab-button [tab]="page.url" (click)="router.navigateByUrl(page.url)">
           <ion-icon [name]="page.icon" aria-hidden="true"></ion-icon>
           <ion-label>{{ page.label }}</ion-label>
         </ion-tab-button>

@@ -1,7 +1,22 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { IonButton, IonContent, IonIcon, IonInput, IonModal, IonSpinner } from '@ionic/angular';
+import {
+  IonButton,
+  IonContent,
+  IonIcon,
+  IonImg,
+  IonInput,
+  IonModal,
+  IonSpinner,
+} from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, closeOutline } from 'ionicons/icons';
+import {
+  add,
+  checkmark,
+  closeOutline,
+  createOutline,
+  gridOutline,
+  trashOutline,
+} from 'ionicons/icons';
 import { registerJarIcons } from '../../core/icons';
 import { MESSAGES } from '../../core/messages';
 import { JAR_ICONS, TemplateJar } from '../../core/models';
@@ -27,6 +42,7 @@ interface Draft {
     IonButton,
     IonContent,
     IonIcon,
+    IonImg,
     IonInput,
     IonModal,
     IonSpinner,
@@ -59,7 +75,7 @@ export class TemplatesPage {
   );
 
   constructor() {
-    addIcons({ add, closeOutline });
+    addIcons({ add, checkmark, closeOutline, createOutline, gridOutline, trashOutline });
     registerJarIcons();
   }
 

@@ -5,83 +5,111 @@
         <h1>Thống kê</h1>
         <p>Chi tiêu theo hũ và dự báo số ngày còn dùng được</p>
       </div>
+      @if (stats(); as current) {
+        <div class="mj-field month">
+          <span class="mj-label">Tháng</span>
+          <ion-select
+            justify="space-between"
+            data-testid="month-filter"
+            aria-label="Tháng"
+            fill="outline"
+            [value]="month()"
+            (ionChange)="load($event.detail.value)"
+          >
+            <ion-icon slot="start" name="calendar-outline" aria-hidden="true"></ion-icon>
+            @for (option of current.months; track option) {
+              <ion-select-option [value]="option">{{ label(option) }}</ion-select-option>
+            }
+          </ion-select>
+        </div>
+      }
     </header>
     @if (notice()) {
       <app-notice-box [heading]="notice()" />
     }
 
     @if (stats(); as current) {
-      <section class="mj-card mj-narrow">
-        <ion-select
-          data-testid="month-filter"
-          label="Tháng"
-          fill="outline"
-          labelPlacement="stacked"
-          [value]="month()"
-          (ionChange)="load($event.detail.value)"
-        >
-          @for (option of current.months; track option) {
-            <ion-select-option [value]="option">{{ label(option) }}</ion-select-option>
-          }
-        </ion-select>
-      </section>
-
       @if (current.jars.length) {
         <div class="mj-grid mj-charts">
-          <section class="mj-card">
-            <h2>Tổng chi theo hũ</h2>
-            <canvas #chart role="img" aria-label="Biểu đồ tổng chi theo hũ"></canvas>
+          <section class="mj-card chart-card">
+            <div class="mj-card-title">
+              <ion-icon name="bar-chart-outline" aria-hidden="true"></ion-icon>
+              <h2>Tổng chi theo hũ</h2>
+            </div>
+            <div class="chart">
+              <canvas #chart role="img" aria-label="Biểu đồ tổng chi theo hũ"></canvas>
+              @if (noSpending(current.jars)) {
+                <div class="chart-empty">
+                  <ion-img src="images/3d/icon-folder.webp" alt=""></ion-img>
+                  <p>Chưa có khoản chi</p>
+                </div>
+              }
+            </div>
           </section>
-          <section class="mj-card">
-            <h2>Chi theo tuần</h2>
-            <canvas #weekChart role="img" aria-label="Biểu đồ chi theo tuần"></canvas>
+          <section class="mj-card chart-card">
+            <div class="mj-card-title">
+              <ion-icon name="analytics-outline" aria-hidden="true"></ion-icon>
+              <h2>Chi theo tuần</h2>
+            </div>
+            <div class="chart">
+              <canvas #weekChart role="img" aria-label="Biểu đồ chi theo tuần"></canvas>
+              @if (noSpending(current.jars)) {
+                <div class="chart-empty"><p>Chưa có khoản chi</p></div>
+              }
+            </div>
           </section>
         </div>
-        <section class="mj-card">
-          <h2>Chi tiết từng hũ</h2>
-          <div class="stats">
-            @for (jar of current.jars; track jar.id) {
-              <div class="stat" [attr.data-testid]="'stat-row-' + jar.id">
+        <h2 class="section-title">Chi tiết từng hũ</h2>
+        <div class="stats">
+          @for (jar of current.jars; track jar.id) {
+            <div class="stat" [style.--jar]="jar.color" [attr.data-testid]="'stat-row-' + jar.id">
+              <div class="stat-head">
+                <app-jar-art [icon]="jar.icon" [color]="jar.color" size="sm" />
                 <h3>
                   {{ jar.name }}
                   @if (jar.hidden) {
                     <span class="hidden">({{ messages.hiddenJarLabel }})</span>
                   }
                 </h3>
-                <p class="spent" [attr.data-testid]="'stat-spent-' + jar.id">
-                  Đã chi: <strong>{{ jar.spent | vnd }}</strong>
-                </p>
-                @if (jar.forecast; as forecast) {
-                  <div [attr.data-testid]="'forecast-' + jar.id">
-                    @switch (forecast.kind) {
-                      @case ('empty') {
-                        <p>{{ messages.warningLabels.empty }}</p>
-                      }
-                      @case ('noData') {
-                        <p>{{ messages.notEnoughDataToForecast }}</p>
-                      }
-                      @case ('moreThanOneYear') {
-                        <p>Còn dùng được: {{ messages.moreThanOneYear }}</p>
-                      }
-                      @case ('days') {
-                        <p>
-                          Còn {{ forecast.daysRemaining }} ngày, đến {{ date(forecast) | dayMonth }}
-                        </p>
-                      }
-                    }
-                  </div>
-                  @if (forecast.kind !== 'empty') {
-                    <p [attr.data-testid]="'daily-max-' + jar.id">
-                      Tối đa mỗi ngày: {{ jar.maxPerDay ?? 0 | vnd }}
-                    </p>
-                  }
-                }
               </div>
-            }
+              <p class="spent" [attr.data-testid]="'stat-spent-' + jar.id">
+                Đã chi: <strong>{{ jar.spent | vnd }}</strong>
+              </p>
+              @if (jar.forecast; as forecast) {
+                <div [attr.data-testid]="'forecast-' + jar.id">
+                  @switch (forecast.kind) {
+                    @case ('empty') {
+                      <p>{{ messages.warningLabels.empty }}</p>
+                    }
+                    @case ('noData') {
+                      <p>{{ messages.notEnoughDataToForecast }}</p>
+                    }
+                    @case ('moreThanOneYear') {
+                      <p>Còn dùng được: {{ messages.moreThanOneYear }}</p>
+                    }
+                    @case ('days') {
+                      <p>
+                        Còn {{ forecast.daysRemaining }} ngày, đến {{ date(forecast) | dayMonth }}
+                      </p>
+                    }
+                  }
+                </div>
+                @if (forecast.kind !== 'empty') {
+                  <p [attr.data-testid]="'daily-max-' + jar.id">
+                    Tối đa mỗi ngày: <b>{{ jar.maxPerDay ?? 0 | vnd }}</b>
+                  </p>
+                }
+              }
+            </div>
+          }
+        </div>
+      } @else {
+        <section class="mj-card">
+          <div class="mj-empty">
+            <ion-img src="images/3d/icon-chart.webp" alt=""></ion-img>
+            <p>Không có dữ liệu</p>
           </div>
         </section>
-      } @else {
-        <section class="mj-card"><p>Không có dữ liệu</p></section>
       }
     }
   </div>

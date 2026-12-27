@@ -7,148 +7,175 @@
       </div>
     </header>
     <div class="mj-grid">
-      <section class="mj-card">
-        <h2>Ghi khoản thu</h2>
-        <ion-input
-          data-testid="income-source"
-          class="ion-margin-bottom"
-          fill="outline"
-          labelPlacement="stacked"
-          label="Nguồn thu"
-          placeholder="Ví dụ: Gia đình gửi"
-          [maxlength]="sourceMax"
-          [value]="source()"
-          (ionInput)="source.set(text($event))"
-        ></ion-input>
+      <section class="mj-card mj-form-card">
+        <header class="mj-band mj-band-income">
+          <ion-icon name="arrow-down" aria-hidden="true"></ion-icon>
+          <h2>Ghi khoản thu</h2>
+          <ion-img src="images/3d/wallet-cash.webp" alt=""></ion-img>
+        </header>
+        <div class="mj-body">
+          <div class="mj-field">
+            <span class="mj-label">Nguồn thu</span>
+            <ion-input
+              data-testid="income-source"
+              class="ion-margin-bottom"
+              fill="outline"
+              aria-label="Nguồn thu"
+              placeholder="Ví dụ: Gia đình gửi"
+              [maxlength]="sourceMax"
+              [value]="source()"
+              (ionInput)="source.set(text($event))"
+              ><ion-icon slot="start" name="wallet-outline" aria-hidden="true"></ion-icon
+            ></ion-input>
+          </div>
 
-        <app-money-input
-          data-testid="income-amount"
-          class="ion-margin-bottom"
-          style="display: block"
-          label="Số tiền"
-          [(value)]="amount"
-        />
+          <app-money-input
+            data-testid="income-amount"
+            class="ion-margin-bottom"
+            style="display: block"
+            label="Số tiền"
+            [(value)]="amount"
+          />
 
-        <ion-input
-          data-testid="income-date"
-          class="ion-margin-bottom"
-          fill="outline"
-          labelPlacement="stacked"
-          label="Ngày thu"
-          type="date"
-          [min]="monthStart"
-          [max]="today"
-          [value]="date()"
-          (ionInput)="date.set(text($event))"
-        ></ion-input>
+          <div class="mj-field">
+            <span class="mj-label">Ngày thu</span>
+            <ion-input
+              data-testid="income-date"
+              class="ion-margin-bottom"
+              fill="outline"
+              aria-label="Ngày thu"
+              type="date"
+              [min]="monthStart"
+              [max]="today"
+              [value]="date()"
+              (ionInput)="date.set(text($event))"
+            ></ion-input>
+          </div>
 
-        <ion-input
-          data-testid="income-note"
-          class="ion-margin-bottom"
-          fill="outline"
-          labelPlacement="stacked"
-          label="Ghi chú"
-          [maxlength]="noteMax"
-          [value]="note()"
-          (ionInput)="note.set(text($event))"
-        ></ion-input>
+          <div class="mj-field">
+            <span class="mj-label">Ghi chú</span>
+            <ion-input
+              data-testid="income-note"
+              class="ion-margin-bottom"
+              fill="outline"
+              aria-label="Ghi chú"
+              [maxlength]="noteMax"
+              [value]="note()"
+              (ionInput)="note.set(text($event))"
+              ><ion-icon slot="start" name="create-outline" aria-hidden="true"></ion-icon
+            ></ion-input>
+          </div>
 
-        @if (table().length) {
-          <h2>{{ messages.allocationHeading }}</h2>
-          <ion-list>
-            @for (item of table(); track item.jarId) {
-              <ion-item>
-                <ion-label class="ion-text-wrap">{{ item.name }}</ion-label>
-                <ion-label slot="end" [attr.data-testid]="'allocation-' + item.jarId">
-                  {{ item.amount | vnd }}
-                </ion-label>
-              </ion-item>
-            }
-          </ion-list>
+          @if (table().length) {
+            <h2>{{ messages.allocationHeading }}</h2>
+            <ion-list>
+              @for (item of table(); track item.jarId) {
+                <ion-item>
+                  <ion-label class="ion-text-wrap">{{ item.name }}</ion-label>
+                  <ion-label slot="end" [attr.data-testid]="'allocation-' + item.jarId">
+                    {{ item.amount | vnd }}
+                  </ion-label>
+                </ion-item>
+              }
+            </ion-list>
+            <ion-button
+              data-testid="allocation-confirm"
+              expand="block"
+              [disabled]="busy()"
+              (click)="save(true)"
+            >
+              {{ messages.allocationConfirmLabel }}
+            </ion-button>
+            <ion-button expand="block" fill="outline" (click)="table.set([])">
+              {{ messages.allocationCancelLabel }}
+            </ion-button>
+          }
+
+          @if (error()) {
+            <p
+              role="alert"
+              [attr.data-testid]="
+                error() === messages.unknownResult ? 'unknown-result' : 'form-error'
+              "
+            >
+              {{ error() }}
+            </p>
+          }
+
+          @if (success()) {
+            <p role="status" data-testid="write-success">{{ success() }}</p>
+          }
+
           <ion-button
-            data-testid="allocation-confirm"
+            data-testid="income-submit"
             expand="block"
+            style="text-transform: none"
             [disabled]="busy()"
-            (click)="save(true)"
+            (click)="save()"
           >
-            {{ messages.allocationConfirmLabel }}
+            <ion-icon slot="start" name="checkmark" aria-hidden="true"></ion-icon>
+            Lưu khoản thu
           </ion-button>
-          <ion-button expand="block" fill="outline" (click)="table.set([])">
-            {{ messages.allocationCancelLabel }}
-          </ion-button>
-        }
-
-        @if (error()) {
-          <p
-            role="alert"
-            [attr.data-testid]="
-              error() === messages.unknownResult ? 'unknown-result' : 'form-error'
-            "
-          >
-            {{ error() }}
-          </p>
-        }
-
-        @if (success()) {
-          <p role="status" data-testid="write-success">{{ success() }}</p>
-        }
-
-        <ion-button
-          data-testid="income-submit"
-          expand="block"
-          style="text-transform: none"
-          [disabled]="busy()"
-          (click)="save()"
-        >
-          Lưu khoản thu
-        </ion-button>
+        </div>
       </section>
       <section class="mj-card">
-        <h2>Lịch sử thu nhập</h2>
+        <div class="mj-card-title">
+          <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+          <h2>Lịch sử thu nhập</h2>
+        </div>
         <div class="mj-filters">
-          <ion-input
-            data-testid="income-month"
-            class="ion-margin-bottom"
-            fill="outline"
-            labelPlacement="stacked"
-            label="Tháng"
-            type="month"
-            [max]="currentMonth"
-            [value]="month()"
-            (ionChange)="selectMonth(text($event))"
-          ></ion-input>
+          <div class="mj-field">
+            <span class="mj-label">Tháng</span>
+            <ion-input
+              data-testid="income-month"
+              class="ion-margin-bottom"
+              fill="outline"
+              aria-label="Tháng"
+              type="month"
+              [max]="currentMonth"
+              [value]="month()"
+              (ionChange)="selectMonth(text($event))"
+            ></ion-input>
+          </div>
 
-          <ion-input
-            data-testid="income-from"
-            class="ion-margin-bottom"
-            fill="outline"
-            labelPlacement="stacked"
-            label="Từ ngày"
-            type="date"
-            [value]="from()"
-            (ionChange)="filter(text($event), to())"
-          ></ion-input>
+          <div class="mj-field">
+            <span class="mj-label">Từ ngày</span>
+            <ion-input
+              data-testid="income-from"
+              class="ion-margin-bottom"
+              fill="outline"
+              aria-label="Từ ngày"
+              type="date"
+              [value]="from()"
+              (ionChange)="filter(text($event), to())"
+            ></ion-input>
+          </div>
 
-          <ion-input
-            data-testid="income-to"
-            class="ion-margin-bottom"
-            fill="outline"
-            labelPlacement="stacked"
-            label="Đến ngày"
-            type="date"
-            [value]="to()"
-            (ionChange)="filter(from(), text($event))"
-          ></ion-input>
+          <div class="mj-field">
+            <span class="mj-label">Đến ngày</span>
+            <ion-input
+              data-testid="income-to"
+              class="ion-margin-bottom"
+              fill="outline"
+              aria-label="Đến ngày"
+              type="date"
+              [value]="to()"
+              (ionChange)="filter(from(), text($event))"
+            ></ion-input>
+          </div>
 
-          <ion-input
-            data-testid="income-search"
-            class="ion-margin-bottom"
-            fill="outline"
-            labelPlacement="stacked"
-            label="Tìm nguồn thu hoặc ghi chú"
-            [value]="keyword()"
-            (ionInput)="keyword.set(text($event))"
-          ></ion-input>
+          <div class="mj-field">
+            <span class="mj-label">Tìm nguồn thu hoặc ghi chú</span>
+            <ion-input
+              data-testid="income-search"
+              class="ion-margin-bottom"
+              fill="outline"
+              aria-label="Tìm nguồn thu hoặc ghi chú"
+              [value]="keyword()"
+              (ionInput)="keyword.set(text($event))"
+              ><ion-icon slot="start" name="search-outline" aria-hidden="true"></ion-icon
+            ></ion-input>
+          </div>
         </div>
         @if (loadError()) {
           <p role="alert" data-testid="load-error">{{ loadError() }}</p>
@@ -207,6 +234,12 @@
             </ion-item>
           }
         </ion-list>
+        @if (!visible().length && !loading() && !loadError()) {
+          <div class="mj-empty">
+            <ion-img src="images/3d/icon-folder.webp" alt=""></ion-img>
+            <p>Chưa có khoản thu</p>
+          </div>
+        }
 
         @if (cursor()) {
           @if (keyword() && !visible().length) {

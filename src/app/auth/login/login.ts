@@ -5,12 +5,25 @@ import {
   IonCheckbox,
   IonContent,
   IonIcon,
+  IonImg,
   IonInput,
   IonInputPasswordToggle,
   IonSpinner,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { headsetOutline, informationCircleOutline, wallet } from 'ionicons/icons';
+import {
+  arrowBack,
+  arrowForward,
+  eyeOffOutline,
+  eyeOutline,
+  headsetOutline,
+  informationCircleOutline,
+  lockClosedOutline,
+  mailOutline,
+  paperPlaneOutline,
+  personOutline,
+  wallet,
+} from 'ionicons/icons';
 import { AdminSession, homeUrl } from '../../core/admin/admin-session';
 import { authErrorMessage } from '../../core/auth/auth-error';
 import { AuthService } from '../../core/auth/auth-service';
@@ -30,11 +43,11 @@ const HEADINGS: Record<Mode, { title: string; subtitle: string }> = {
   },
 };
 
-// Hình bên phải form, title rỗng thì chỉ hiện ảnh
-const ART: Record<Mode, { title: string; image: string }> = {
-  login: { title: 'Tiết kiệm hôm nay,\nan tâm ngày mai', image: 'images/login-piggy.webp' },
-  register: { title: '', image: 'images/register-piggy.webp' },
-  forgot: { title: '', image: 'images/forgot-envelope.webp' },
+// Hình minh họa bên phải form theo từng màn
+const ART: Record<Mode, string> = {
+  login: 'images/3d/piggy-coin.webp',
+  register: 'images/3d/piggy-star.webp',
+  forgot: 'images/3d/envelope-lock.webp',
 };
 
 @Component({
@@ -44,6 +57,7 @@ const ART: Record<Mode, { title: string; image: string }> = {
     IonCheckbox,
     IonContent,
     IonIcon,
+    IonImg,
     IonInput,
     IonInputPasswordToggle,
     IonSpinner,
@@ -75,7 +89,19 @@ export class LoginPage {
   readonly retry = signal(false);
 
   constructor() {
-    addIcons({ headsetOutline, informationCircleOutline, wallet });
+    addIcons({
+      arrowBack,
+      arrowForward,
+      eyeOffOutline,
+      eyeOutline,
+      headsetOutline,
+      informationCircleOutline,
+      lockClosedOutline,
+      mailOutline,
+      paperPlaneOutline,
+      personOutline,
+      wallet,
+    });
   }
 
   // Đã đăng nhập mà vào /login thì chuyển thẳng về /home

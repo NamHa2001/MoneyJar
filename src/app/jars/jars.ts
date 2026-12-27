@@ -1,7 +1,25 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { JAR_COLORS } from '../core/models/jar-colors';
 import { Router } from '@angular/router';
-import { IonButton, IonContent, IonIcon, IonInput, IonModal, IonSpinner } from '@ionic/angular';
+import {
+  IonButton,
+  IonContent,
+  IonIcon,
+  IonImg,
+  IonInput,
+  IonModal,
+  IonSpinner,
+} from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import {
+  add,
+  checkmark,
+  chevronForward,
+  eyeOffOutline,
+  saveOutline,
+  swapHorizontal,
+  trashOutline,
+} from 'ionicons/icons';
 import { FIREBASE_AUTH } from '../core/firebase/firebase';
 import { registerJarIcons } from '../core/icons';
 import { MESSAGES } from '../core/messages';
@@ -9,6 +27,7 @@ import { JAR_ICONS, JAR_NAME_MAX_LENGTH, JarTemplate, MAX_TOTAL_JARS } from '../
 import { NetworkStatus } from '../core/network/network-status';
 import { WriteResult } from '../core/write/write.service';
 import { ConfirmSheet } from '../shared/components/confirm-sheet/confirm-sheet';
+import { JarArt } from '../shared/components/jar-art/jar-art';
 import { JarCard } from '../shared/components/jar-card/jar-card';
 import { NoticeBox } from '../shared/components/notice-box/notice-box';
 import {
@@ -31,69 +50,16 @@ import { JarService } from './jar.service';
     IonButton,
     IonContent,
     IonIcon,
+    IonImg,
     IonInput,
     IonModal,
     IonSpinner,
+    JarArt,
     JarCard,
     NoticeBox,
   ],
   templateUrl: './jars.html',
-  styles: `
-    .jar-modal {
-      --border-radius: var(--mj-r-panel);
-    }
-
-    .jar-edit {
-      --background: #fff;
-      --color: var(--mj-text);
-      --padding-top: 24px;
-      --padding-bottom: 24px;
-      --padding-start: 20px;
-      --padding-end: 20px;
-    }
-
-    .jar-edit ion-input {
-      --border-radius: var(--mj-r-control);
-      --border-color: var(--mj-line);
-      --highlight-color-focused: var(--mj-accent);
-      margin-bottom: 12px;
-    }
-
-    .jar-edit ion-button {
-      --border-radius: var(--mj-r-control);
-      --box-shadow: none;
-      height: 44px;
-      margin: 0 0 8px;
-      font-size: 15px;
-      font-weight: 500;
-      letter-spacing: 0;
-      text-transform: none;
-    }
-
-    .choices {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 4px 0 16px;
-    }
-
-    .choice {
-      display: grid;
-      place-items: center;
-      width: 40px;
-      height: 40px;
-      border: 2px solid transparent;
-      border-radius: 50%;
-      background: var(--mj-raised);
-      color: var(--mj-text-2);
-      font-size: 18px;
-    }
-
-    .choice.selected {
-      border-color: var(--mj-text);
-      box-shadow: 0 0 0 2px #fff inset;
-    }
-  `,
+  styleUrl: './jars.scss',
 })
 export class JarsPage {
   private readonly auth = inject(FIREBASE_AUTH);
@@ -130,6 +96,15 @@ export class JarsPage {
   private uid = '';
 
   constructor() {
+    addIcons({
+      add,
+      checkmark,
+      chevronForward,
+      eyeOffOutline,
+      saveOutline,
+      swapHorizontal,
+      trashOutline,
+    });
     registerJarIcons();
   }
 

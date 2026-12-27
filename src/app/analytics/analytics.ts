@@ -1,11 +1,14 @@
 import { Component, ElementRef, OnDestroy, effect, inject, signal, viewChild } from '@angular/core';
-import { IonContent, IonSelect, IonSelectOption } from '@ionic/angular';
+import { IonContent, IonIcon, IonImg, IonSelect, IonSelectOption } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { analyticsOutline, barChartOutline, calendarOutline } from 'ionicons/icons';
 import { BarController, BarElement, CategoryScale, Chart, LinearScale, Tooltip } from 'chart.js';
 import { FIREBASE_AUTH } from '../core/firebase/firebase';
 import { Forecast } from '../core/logic/forecast';
 import { MESSAGES } from '../core/messages';
 import { NetworkStatus } from '../core/network/network-status';
 import { vietnamMonthKey } from '../core/time/month-key';
+import { JarArt } from '../shared/components/jar-art/jar-art';
 import { NoticeBox } from '../shared/components/notice-box/notice-box';
 import { DayMonthPipe } from '../shared/pipes/day-month.pipe';
 import { VndPipe } from '../shared/pipes/vnd.pipe';
@@ -15,7 +18,17 @@ Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
 
 @Component({
   selector: 'app-analytics',
-  imports: [DayMonthPipe, IonContent, IonSelect, IonSelectOption, NoticeBox, VndPipe],
+  imports: [
+    DayMonthPipe,
+    IonContent,
+    IonIcon,
+    IonImg,
+    IonSelect,
+    IonSelectOption,
+    JarArt,
+    NoticeBox,
+    VndPipe,
+  ],
   templateUrl: './analytics.html',
   styleUrl: './analytics.scss',
 })
@@ -29,12 +42,18 @@ export class AnalyticsPage implements OnDestroy {
   readonly stats = signal<MonthStats | null>(null);
   readonly notice = signal('');
 
+  // Tháng chưa có khoản chi nào thì hiện chữ trên biểu đồ
+  noSpending(jars: { spent: number }[]): boolean {
+    return jars.every((j) => j.spent === 0);
+  }
+
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('chart');
   private chart?: Chart;
   private readonly weekCanvas = viewChild<ElementRef<HTMLCanvasElement>>('weekChart');
   private weekChart?: Chart;
 
   constructor() {
+    addIcons({ analyticsOutline, barChartOutline, calendarOutline });
     effect(() => {
       const canvas = this.canvas()?.nativeElement;
       const jars = this.stats()?.jars ?? [];
@@ -52,6 +71,7 @@ export class AnalyticsPage implements OnDestroy {
             },
           ],
         },
+        options: { maintainAspectRatio: false },
       });
     });
 
@@ -68,6 +88,7 @@ export class AnalyticsPage implements OnDestroy {
             { data: weeks.map((w) => w.amount), backgroundColor: '#6a3fd0', borderRadius: 6 },
           ],
         },
+        options: { maintainAspectRatio: false },
       });
     });
   }

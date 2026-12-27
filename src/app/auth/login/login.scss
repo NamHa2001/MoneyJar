@@ -1,5 +1,9 @@
+// Nền trang: tím rất nhạt, hai mảng tròn mờ ở góc
 ion-content {
-  --background: var(--mj-bg);
+  --background:
+    radial-gradient(520px 520px at 0% 0%, #ebe4fd 0%, #ebe4fd 50%, transparent 50.5%),
+    radial-gradient(640px 640px at 100% 100%, #ede6fd 0%, #ede6fd 50%, transparent 50.5%),
+    linear-gradient(135deg, #f4f0fe 0%, #fbf8ff 50%, #fdf6fb 100%);
   --color: var(--mj-text);
 }
 
@@ -8,7 +12,7 @@ ion-content {
   align-items: center;
   justify-content: center;
   min-height: 100%;
-  padding: 32px;
+  padding: 40px;
 }
 
 .card {
@@ -18,54 +22,58 @@ ion-content {
     'form art';
   grid-template-columns: 1fr 1fr;
   grid-template-rows: auto 1fr;
-  gap: 0 40px;
+  gap: 0 56px;
   width: 100%;
-  max-width: 1080px;
-  padding: 32px;
-  border-radius: var(--mj-r-panel);
+  max-width: 1130px;
+  padding: 20px 20px 20px 68px;
+  border-radius: 32px;
   background: #fff;
-  border: 1px solid var(--mj-line);
-  box-shadow: var(--mj-shadow-float);
+  box-shadow: 0 24px 60px rgba(80, 50, 160, 0.12);
 }
 
 main {
   grid-area: form;
   width: 100%;
-  max-width: 400px;
-  margin: 0 auto;
-  padding: 8px 0;
+  max-width: 430px;
+  padding: 8px 0 28px;
 }
 
 .brand {
   grid-area: brand;
-  width: 100%;
-  max-width: 400px;
-  margin: 8px auto 0;
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 18px;
-  font-weight: 600;
+  margin-top: 28px;
+  color: var(--mj-text);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+
+  .jar {
+    color: var(--mj-accent);
+  }
 }
 
 .logo {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--mj-r-control);
-  background: var(--mj-accent);
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--mj-grad);
+  box-shadow: 0 6px 14px rgba(106, 63, 208, 0.3);
   color: #fff;
-  font-size: 18px;
+  font-size: 22px;
 }
 
 .heading {
-  margin: 20px 0;
+  margin: 36px 0 28px;
 
   h1 {
-    margin: 0 0 8px;
+    margin: 0 0 12px;
     font-size: 32px;
     font-weight: 700;
+    letter-spacing: -0.02em;
   }
 
   p {
@@ -76,25 +84,31 @@ main {
 }
 
 .field {
-  margin-bottom: 12px;
+  margin-bottom: 20px;
 
   span {
     display: block;
     margin-bottom: 8px;
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 600;
   }
 
   ion-input {
-    --padding-start: 12px;
+    --padding-start: 14px;
     --padding-end: 8px;
     --placeholder-color: var(--mj-muted);
     --placeholder-opacity: 1;
-    min-height: 44px;
+    min-height: 48px;
     border: 1px solid var(--mj-line);
     border-radius: var(--mj-r-control);
-    background: #fff;
+    background: #fcfbff;
     font-size: 15px;
+
+    ion-icon[slot='start'] {
+      margin-inline-end: 10px;
+      color: var(--mj-muted);
+      font-size: 18px;
+    }
   }
 }
 
@@ -102,7 +116,7 @@ main {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
   font-size: 14px;
 }
 
@@ -115,38 +129,51 @@ ion-checkbox {
 }
 
 .link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 0;
   background: none;
   color: var(--mj-accent);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 700;
 }
 
 ion-button {
-  --background: var(--mj-accent);
+  --background: var(--mj-grad);
+  --background-hover: var(--mj-grad);
   --color: #fff;
   --border-radius: var(--mj-r-control);
-  --box-shadow: none;
-  height: 44px;
-  margin: 0 0 12px;
+  --box-shadow: var(--mj-shadow-btn);
+  height: 48px;
+  margin: 0 0 16px;
   font-size: 16px;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
+  font-weight: 700;
+
+  ion-icon[slot='end'] {
+    margin-inline-start: 8px;
+    font-size: 18px;
+  }
+
+  ion-icon[slot='start'] {
+    margin-inline-end: 8px;
+    font-size: 18px;
+  }
 
   &[fill='outline'] {
     --background: #fff;
     --border-color: var(--mj-accent);
-    --border-width: 1.5px;
+    --border-width: 1px;
     --color: var(--mj-accent);
+    --box-shadow: none;
   }
 
   &.google {
-    --border-color: var(--mj-line);
+    --border-color: #dcd7ec;
     --color: var(--mj-text);
 
     ion-icon {
-      margin-inline-end: 8px;
+      margin-inline-end: 12px;
       font-size: 20px;
     }
   }
@@ -156,7 +183,7 @@ ion-button {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 4px 0 12px;
+  margin: 4px 0 16px;
   color: var(--mj-text-2);
   font-size: 13px;
 
@@ -172,12 +199,12 @@ ion-button {
 .switch {
   margin: 4px 0 0;
   text-align: center;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .support {
-  margin-top: 20px;
-  padding-top: 16px;
+  margin-top: 28px;
+  padding-top: 20px;
   border-top: 1px solid var(--mj-line);
   text-align: center;
 
@@ -186,7 +213,7 @@ ion-button {
     align-items: center;
     gap: 8px;
     background: none;
-    color: var(--mj-text);
+    color: var(--mj-text-2);
     font-size: 14px;
   }
 
@@ -195,7 +222,7 @@ ion-button {
   }
 
   p {
-    margin: 8px 0 0;
+    margin: 12px 0 0;
     color: var(--mj-text-2);
     font-size: 13px;
   }
@@ -207,9 +234,9 @@ ion-button {
 }
 
 .note {
-  margin-bottom: 12px;
-  padding: 12px 16px;
-  border-radius: var(--mj-r-card);
+  margin-bottom: 16px;
+  padding: 16px;
+  border-radius: 12px;
   background: var(--mj-raised);
   font-size: 14px;
 }
@@ -217,47 +244,96 @@ ion-button {
 .info {
   display: flex;
   gap: 12px;
-  margin-top: 4px;
   color: var(--mj-text-2);
-  line-height: 1.45;
+  line-height: 1.5;
 
   ion-icon {
     flex-shrink: 0;
-    margin-top: 1px;
+    margin-top: 2px;
     font-size: 20px;
   }
 }
 
+// Khung minh họa: dải tím, vòng tròn mờ, bệ đỡ dưới hình
 .art {
+  position: relative;
   grid-area: art;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 40px 24px;
-  border-radius: var(--mj-r-panel);
-  background: #ede9fd;
+  justify-content: space-between;
+  min-height: 640px;
+  padding: 80px 32px 64px;
+  border-radius: 24px;
+  background:
+    radial-gradient(600px 420px at 50% 105%, #9d76f4 0%, transparent 70%),
+    linear-gradient(160deg, #5d34d6 0%, #7a4fe8 55%, #8e65f0 100%);
+  color: #fff;
+  overflow: hidden;
   text-align: center;
 
-  h2 {
-    margin: 0;
-    color: var(--mj-text);
-    font-size: 32px;
-    font-weight: 700;
-    line-height: 1.2;
-    white-space: pre-line;
+  &::before,
+  &::after {
+    position: absolute;
+    top: 52%;
+    left: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    content: '';
   }
 
-  // Nền ảnh gần trùng màu khung, darken để không lộ viền ảnh
-  img {
-    width: 82%;
-    max-width: 380px;
-    height: auto;
-    mix-blend-mode: darken;
+  &::before {
+    width: 620px;
+    height: 620px;
+  }
+
+  &::after {
+    width: 440px;
+    height: 440px;
+  }
+
+  h2 {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
   }
 }
 
-// Điện thoại và máy tính bảng dọc: hình thu nhỏ nằm trên form
+.stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+
+  // Bệ đỡ hình elip
+  &::before {
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    width: 360px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #f6f0ff 0%, #c9b4fb 100%);
+    box-shadow: 0 10px 0 #a68af0;
+    transform: translateX(-50%);
+    content: '';
+  }
+
+  ion-img {
+    position: relative;
+    width: 320px;
+    height: 320px;
+    filter: drop-shadow(0 16px 24px rgba(40, 10, 120, 0.3));
+  }
+}
+
+// Điện thoại và máy tính bảng dọc: khung minh họa thành dải nhỏ trên form
 @media (max-width: 899px) {
   ion-content {
     --background: #fff;
@@ -276,50 +352,75 @@ ion-button {
     grid-template-columns: 1fr;
     grid-template-rows: auto;
     gap: 0;
-    padding: 20px 20px 28px;
+    padding: 16px 20px 28px;
     border-radius: 0;
     box-shadow: none;
   }
 
+  main {
+    max-width: none;
+  }
+
   .brand {
-    margin-top: 0;
+    margin-top: 4px;
+    font-size: 22px;
+  }
+
+  .logo {
+    width: 36px;
+    height: 36px;
+    font-size: 20px;
   }
 
   .art {
     flex-direction: row;
-    justify-content: space-between;
-    gap: 8px;
-    width: 100%;
-    max-width: 400px;
-    margin: 20px auto 0;
+    align-items: center;
+    min-height: 170px;
+    margin-top: 16px;
     padding: 16px 12px 16px 20px;
-    border-radius: var(--mj-r-panel);
+    border-radius: 20px;
     text-align: left;
+
+    &::before {
+      top: 50%;
+      left: 75%;
+      width: 280px;
+      height: 280px;
+    }
+
+    &::after {
+      top: 50%;
+      left: 75%;
+      width: 180px;
+      height: 180px;
+    }
 
     h2 {
       font-size: 18px;
     }
+  }
 
-    img {
-      width: 120px;
-      flex-shrink: 0;
+  .stage {
+    width: auto;
+
+    &::before {
+      bottom: 4px;
+      width: 140px;
+      height: 28px;
+      box-shadow: 0 4px 0 #a68af0;
     }
 
-    &.image-only {
-      justify-content: center;
-      padding: 8px;
-
-      img {
-        width: 150px;
-      }
+    ion-img {
+      width: 140px;
+      height: 140px;
     }
   }
 
   .heading {
-    margin: 24px 0 16px;
+    margin: 24px 0 20px;
 
     h1 {
-      font-size: 24px;
+      font-size: 28px;
     }
 
     p {
