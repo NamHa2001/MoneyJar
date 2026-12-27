@@ -1,10 +1,6 @@
 <ion-content class="mj-content">
   <div class="mj-page">
-    <header class="mj-head">
-      <div>
-        <h1>Quản lý bộ hũ mẫu</h1>
-        <p>Bộ hũ người dùng mới có thể chọn để bắt đầu</p>
-      </div>
+    <header class="mj-head mj-tools">
       <ion-button [disabled]="!network.online()" (click)="create()">
         <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>
         Thêm bộ mẫu

@@ -1,7 +1,9 @@
 import { addIcons } from 'ionicons';
 import {
   arrowDown,
+  calendarOutline,
   checkmark,
+  closeOutline,
   createOutline,
   searchOutline,
   timeOutline,
@@ -33,7 +35,7 @@ import { DayMonthPipe } from '../shared/pipes/day-month.pipe';
 import { VndPipe } from '../shared/pipes/vnd.pipe';
 import { IncomeDraft, invalidField } from './income-draft';
 import { searchIncomes } from './income-search';
-import { AllocationRow, IncomeService } from './income.service';
+import { IncomeService } from './income.service';
 
 @Component({
   selector: 'app-income',
@@ -55,7 +57,16 @@ import { AllocationRow, IncomeService } from './income.service';
 })
 export class IncomePage {
   constructor() {
-    addIcons({ arrowDown, checkmark, createOutline, searchOutline, timeOutline, walletOutline });
+    addIcons({
+      arrowDown,
+      calendarOutline,
+      checkmark,
+      closeOutline,
+      createOutline,
+      searchOutline,
+      timeOutline,
+      walletOutline,
+    });
   }
 
   private readonly authService = inject(AuthService);
@@ -76,14 +87,14 @@ export class IncomePage {
   readonly error = signal('');
   readonly success = signal('');
   readonly newDate = signal('');
-  readonly table = signal<AllocationRow[]>([]);
-  private tableKey = '';
 
   readonly currentMonth = this.today.slice(0, 7);
   readonly month = signal(this.currentMonth);
   readonly from = signal('');
   readonly to = signal('');
   readonly keyword = signal('');
+  // Mở ô Từ ngày, Đến ngày
+  readonly showDates = signal(false);
   readonly items = signal<(Income & { id: string })[]>([]);
   readonly visible = computed(() => searchIncomes(this.items(), this.keyword()));
   readonly cursor = signal<QueryDocumentSnapshot<Income> | null>(null);
@@ -167,7 +178,7 @@ export class IncomePage {
     void this.save();
   }
 
-  async save(confirmed = false): Promise<void> {
+  async save(): Promise<void> {
     this.success.set('');
     this.newDate.set('');
     if (!this.busy() && this.askNewDate()) return;
@@ -195,27 +206,17 @@ export class IncomePage {
     this.busy.set(true);
     try {
       const key = JSON.stringify(draft);
-      // Chưa xác nhận hoặc form đã đổi thì chỉ hiện bảng, chưa ghi
-      if (!confirmed || this.tableKey !== key) {
-        // preview đọc máy chủ nên phải báo mất mạng trước
-        if (!this.network.online()) {
-          this.error.set(MESSAGES.networkRequired);
-          return;
-        }
-        this.table.set(await this.incomeService.preview(uid, draft.amount!));
-        this.tableKey = key;
+      if (!this.network.online()) {
+        this.error.set(MESSAGES.networkRequired);
         return;
       }
       if (this.pending?.key !== key) {
         this.pending = { key, id: this.incomeService.newIncomeId(uid) };
       }
-      const result = await this.incomeService.save(uid, this.pending.id, draft, this.table());
+      // Không gửi bảng đã xác nhận: phân bổ tính trong transaction theo kế hoạch đang lưu
+      const result = await this.incomeService.save(uid, this.pending.id, draft);
 
-      if (result.status === 'success' && result.value) {
-        this.table.set(result.value);
-        this.error.set(MESSAGES.allocationChanged);
-      } else if (result.status === 'success') {
-        this.table.set([]);
+      if (result.status === 'success') {
         this.pending = null;
         this.success.set(MESSAGES.writeSuccess);
         this.source.set('');
@@ -223,7 +224,6 @@ export class IncomePage {
         this.note.set('');
         void this.load();
       } else {
-        this.table.set([]);
         this.error.set(
           result.status === 'offline'
             ? MESSAGES.networkRequired

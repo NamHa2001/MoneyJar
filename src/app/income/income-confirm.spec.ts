@@ -12,7 +12,6 @@ import { IncomePage } from './income';
 import { IncomeService } from './income.service';
 
 const rows = [{ jarId: 'food', name: 'Ăn uống', amount: 1000 }];
-const changed = [{ jarId: 'food', name: 'Ăn uống', amount: 700 }];
 
 describe('Xác nhận trước khi ghi', () => {
   let online: boolean;
@@ -53,37 +52,25 @@ describe('Xác nhận trước khi ghi', () => {
     });
   });
 
-  it('bấm lưu lần đầu chỉ hiện bảng phân bổ, chưa ghi', async () => {
+  it('bấm lưu một lần là ghi, phân bổ tính trên máy chủ', async () => {
+    income.save.mockResolvedValue({ status: 'success' });
     const page = incomePage();
 
     await page.save();
 
-    expect(page.table()).toEqual(rows);
-    expect(income.save).not.toHaveBeenCalled();
+    expect(income.save).toHaveBeenCalledWith('u1', 'i1', expect.anything());
+    expect(income.preview).not.toHaveBeenCalled();
+    expect(page.success()).toBe(MESSAGES.writeSuccess);
   });
 
-  it('bảng trên máy chủ đổi thì hiện bảng mới và yêu cầu xác nhận lại', async () => {
-    // Service trả bảng mới nghĩa là chưa ghi gì
-    income.save.mockResolvedValue({ status: 'success', value: changed });
-    const page = incomePage();
-
-    await page.save();
-    await page.save(true);
-
-    expect(income.save).toHaveBeenCalledWith('u1', 'i1', expect.anything(), rows);
-    expect(page.table()).toEqual(changed);
-    expect(page.error()).toBe(MESSAGES.allocationChanged);
-    expect(page.success()).toBe('');
-  });
-
-  it('mất mạng thì báo cần có mạng, không đọc bảng', async () => {
+  it('mất mạng thì báo cần có mạng, không ghi', async () => {
     online = false;
     const page = incomePage();
 
     await page.save();
 
     expect(page.error()).toBe(MESSAGES.networkRequired);
-    expect(income.preview).not.toHaveBeenCalled();
+    expect(income.save).not.toHaveBeenCalled();
   });
 
   it('ngày thuộc tháng cũ thì hỏi ngày mới, chưa gọi service', async () => {

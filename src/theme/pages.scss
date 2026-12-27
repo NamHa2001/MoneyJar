@@ -276,10 +276,79 @@ ion-content.mj-content {
   margin-bottom: 32px;
 }
 
-.mj-filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 0 16px;
+// Bộ lọc lịch sử trên một hàng
+.mj-filterbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  .month {
+    flex: 0 0 200px;
+  }
+
+  .jar {
+    flex: 0 0 180px;
+  }
+
+  .search {
+    flex: 1 1 200px;
+  }
+
+  // Điện thoại: ô tháng và ô hũ chia đều một hàng
+  @media (max-width: 767px) {
+    .month,
+    .jar {
+      flex: 1 1 140px;
+    }
+  }
+
+  // Chi tiêu có thêm ô hũ: ô tìm xuống hàng riêng, rộng hết khung
+  &:has(.jar) .search {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+.mj-toggle {
+  --border-radius: var(--mj-r-control);
+  height: 48px;
+  margin: 0;
+
+  &.on {
+    --background: var(--mj-accent-soft);
+    --border-color: var(--mj-accent);
+  }
+}
+
+// Khoảng ngày, mở bằng nút Lọc ngày
+.mj-daterange {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px;
+  border-radius: var(--mj-r-control);
+  background: var(--mj-raised);
+
+  ion-input {
+    flex: 1 1 160px;
+  }
+
+  > span {
+    color: var(--mj-text-2);
+    font-size: 14px;
+  }
+
+  .clear {
+    --color: var(--mj-text-2);
+    margin: 0;
+  }
+}
+
+// Trang không có tiêu đề, chỉ còn nút thao tác
+.mj-tools {
+  justify-content: flex-end;
+  margin-bottom: 16px;
 }
 
 .mj-actions {
