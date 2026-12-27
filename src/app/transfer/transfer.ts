@@ -1,7 +1,11 @@
+import { addIcons } from 'ionicons';
+import { arrowForward, createOutline, swapHorizontal, timeOutline } from 'ionicons/icons';
 import { Component, computed, inject, signal } from '@angular/core';
 import {
   IonButton,
   IonContent,
+  IonIcon,
+  IonImg,
   IonInput,
   IonItem,
   IonLabel,
@@ -30,6 +34,8 @@ import { TransferService } from './transfer.service';
     ConfirmSheet,
     IonButton,
     IonContent,
+    IonIcon,
+    IonImg,
     IonInput,
     IonItem,
     IonLabel,
@@ -41,8 +47,13 @@ import { TransferService } from './transfer.service';
     VndPipe,
   ],
   templateUrl: './transfer.html',
+  styleUrl: './transfer.scss',
 })
 export class TransferPage {
+  constructor() {
+    addIcons({ arrowForward, createOutline, swapHorizontal, timeOutline });
+  }
+
   private readonly authService = inject(AuthService);
   private readonly deleteService = inject(DeleteService);
   readonly removing = signal<(Transfer & { id: string }) | null>(null);

@@ -5,6 +5,7 @@ import {
   IonCard,
   IonContent,
   IonIcon,
+  IonImg,
   IonProgressBar,
   NavController,
 } from '@ionic/angular';
@@ -19,6 +20,7 @@ import { MonthService } from '../core/month/month.service';
 import { NetworkStatus } from '../core/network/network-status';
 import { JarDraft } from '../jars/jar-plan';
 import { JarService } from '../jars/jar.service';
+import { JarArt } from '../shared/components/jar-art/jar-art';
 import { NoticeBox } from '../shared/components/notice-box/notice-box';
 import { WarningLabel } from '../shared/components/warning-label/warning-label';
 import { VndPipe } from '../shared/pipes/vnd.pipe';
@@ -30,7 +32,9 @@ import { VndPipe } from '../shared/pipes/vnd.pipe';
     IonCard,
     IonContent,
     IonIcon,
+    IonImg,
     IonProgressBar,
+    JarArt,
     NoticeBox,
     RouterLink,
     VndPipe,
@@ -62,7 +66,7 @@ export class DashboardPage {
     const count = this.jars()?.length ?? 0;
     if (!count) return 'Chưa có hũ nào';
     const warn = this.attention();
-    return `${count} hũ hoạt động · ${warn ? warn + ' hũ cần chú ý' : 'tất cả đều ổn định'}`;
+    return `${count} hũ hoạt động  •  ${warn ? warn + ' hũ cần chú ý' : 'tất cả đều ổn định'}`;
   });
 
   constructor() {

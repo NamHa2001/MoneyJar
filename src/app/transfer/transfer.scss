@@ -1,0 +1,13 @@
+// Từ hũ, Đến hũ cùng một hàng
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: end;
+
+  .arrow {
+    margin-bottom: 30px;
+    color: var(--mj-accent);
+    font-size: 18px;
+  }
+}

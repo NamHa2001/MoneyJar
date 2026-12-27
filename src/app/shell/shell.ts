@@ -11,6 +11,7 @@ import {
   IonButton,
   IonContent,
   IonIcon,
+  IonImg,
   IonItem,
   IonLabel,
   IonList,
@@ -58,6 +59,7 @@ const ADMIN_PAGES = [
     IonButton,
     IonContent,
     IonIcon,
+    IonImg,
     IonItem,
     IonLabel,
     IonList,
@@ -109,8 +111,21 @@ export class ShellPage {
     return user?.displayName || user?.email || '';
   }
 
-  isActive(url: string): boolean {
-    return this.url().startsWith(url);
+  // Chữ viết tắt trên ô tròn, ví dụ Nguyễn Văn A thành NA
+  initials(): string {
+    const words = this.userName()
+      .split(/[\s@.]+/)
+      .filter(Boolean);
+    const picked = words.length > 1 ? [words[0], words[words.length - 1]] : words.slice(0, 1);
+    return picked
+      .map((w) => w[0])
+      .join('')
+      .toUpperCase();
+  }
+
+  // Mục đang mở trên thanh tab dưới
+  currentTab(): string {
+    return this.pages.find((p) => this.url().startsWith(p.url))?.url ?? '';
   }
 
   async logout(): Promise<void> {

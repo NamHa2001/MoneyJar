@@ -7,111 +7,136 @@
       </div>
     </header>
     <div class="mj-grid">
-      <section class="mj-card">
-        <h2>Chuyển tiền</h2>
-        <ion-select
-          data-testid="transfer-from"
-          class="ion-margin-bottom"
-          fill="outline"
-          labelPlacement="stacked"
-          label="Từ hũ"
-          [value]="fromJarId()"
-          (ionChange)="fromJarId.set(text($event))"
-        >
-          @for (jar of activeJars(); track jar.id) {
-            <ion-select-option [value]="jar.id" [disabled]="jar.id === toJarId()">
-              {{ jar.name }} ({{ jar.balance | vnd }})
-            </ion-select-option>
+      <section class="mj-card mj-form-card">
+        <header class="mj-band mj-band-transfer">
+          <ion-icon name="swap-horizontal" aria-hidden="true"></ion-icon>
+          <h2>Chuyển tiền</h2>
+          <ion-img src="images/3d/jars-transfer.webp" alt=""></ion-img>
+        </header>
+        <div class="mj-body">
+          <div class="pair">
+            <div class="mj-field">
+              <span class="mj-label">Từ hũ</span>
+              <ion-select
+                justify="space-between"
+                data-testid="transfer-from"
+                class="ion-margin-bottom"
+                fill="outline"
+                aria-label="Từ hũ"
+                [value]="fromJarId()"
+                (ionChange)="fromJarId.set(text($event))"
+              >
+                @for (jar of activeJars(); track jar.id) {
+                  <ion-select-option [value]="jar.id" [disabled]="jar.id === toJarId()">
+                    {{ jar.name }} ({{ jar.balance | vnd }})
+                  </ion-select-option>
+                }
+              </ion-select>
+            </div>
+            <ion-icon class="arrow" name="arrow-forward" aria-hidden="true"></ion-icon>
+            <div class="mj-field">
+              <span class="mj-label">Đến hũ</span>
+              <ion-select
+                justify="space-between"
+                data-testid="transfer-to"
+                class="ion-margin-bottom"
+                fill="outline"
+                aria-label="Đến hũ"
+                [value]="toJarId()"
+                (ionChange)="toJarId.set(text($event))"
+              >
+                @for (jar of activeJars(); track jar.id) {
+                  <ion-select-option [value]="jar.id" [disabled]="jar.id === fromJarId()">
+                    {{ jar.name }} ({{ jar.balance | vnd }})
+                  </ion-select-option>
+                }
+              </ion-select>
+            </div>
+          </div>
+
+          <app-money-input
+            data-testid="transfer-amount"
+            class="ion-margin-bottom"
+            style="display: block"
+            label="Số tiền"
+            [(value)]="amount"
+          />
+
+          <div class="mj-field">
+            <span class="mj-label">Ngày chuyển</span>
+            <ion-input
+              data-testid="transfer-date"
+              class="ion-margin-bottom"
+              fill="outline"
+              aria-label="Ngày chuyển"
+              type="date"
+              [min]="monthStart"
+              [max]="today"
+              [value]="date()"
+              (ionInput)="date.set(text($event))"
+            ></ion-input>
+          </div>
+
+          <div class="mj-field">
+            <span class="mj-label">Ghi chú</span>
+            <ion-input
+              data-testid="transfer-note"
+              class="ion-margin-bottom"
+              fill="outline"
+              aria-label="Ghi chú"
+              [maxlength]="noteMax"
+              [value]="note()"
+              (ionInput)="note.set(text($event))"
+              ><ion-icon slot="start" name="create-outline" aria-hidden="true"></ion-icon
+            ></ion-input>
+          </div>
+
+          @if (error()) {
+            <p
+              role="alert"
+              [attr.data-testid]="
+                error() === messages.unknownResult ? 'unknown-result' : 'form-error'
+              "
+            >
+              {{ error() }}
+            </p>
           }
-        </ion-select>
 
-        <ion-select
-          data-testid="transfer-to"
-          class="ion-margin-bottom"
-          fill="outline"
-          labelPlacement="stacked"
-          label="Đến hũ"
-          [value]="toJarId()"
-          (ionChange)="toJarId.set(text($event))"
-        >
-          @for (jar of activeJars(); track jar.id) {
-            <ion-select-option [value]="jar.id" [disabled]="jar.id === fromJarId()">
-              {{ jar.name }} ({{ jar.balance | vnd }})
-            </ion-select-option>
+          @if (success()) {
+            <p role="status" data-testid="write-success">{{ success() }}</p>
           }
-        </ion-select>
 
-        <app-money-input
-          data-testid="transfer-amount"
-          class="ion-margin-bottom"
-          style="display: block"
-          label="Số tiền"
-          [(value)]="amount"
-        />
-
-        <ion-input
-          data-testid="transfer-date"
-          class="ion-margin-bottom"
-          fill="outline"
-          labelPlacement="stacked"
-          label="Ngày chuyển"
-          type="date"
-          [min]="monthStart"
-          [max]="today"
-          [value]="date()"
-          (ionInput)="date.set(text($event))"
-        ></ion-input>
-
-        <ion-input
-          data-testid="transfer-note"
-          class="ion-margin-bottom"
-          fill="outline"
-          labelPlacement="stacked"
-          label="Ghi chú"
-          [maxlength]="noteMax"
-          [value]="note()"
-          (ionInput)="note.set(text($event))"
-        ></ion-input>
-
-        @if (error()) {
-          <p
-            role="alert"
-            [attr.data-testid]="
-              error() === messages.unknownResult ? 'unknown-result' : 'form-error'
-            "
+          <ion-button
+            data-testid="transfer-submit"
+            expand="block"
+            style="text-transform: none"
+            [disabled]="busy()"
+            (click)="save()"
           >
-            {{ error() }}
-          </p>
-        }
-
-        @if (success()) {
-          <p role="status" data-testid="write-success">{{ success() }}</p>
-        }
-
-        <ion-button
-          data-testid="transfer-submit"
-          expand="block"
-          style="text-transform: none"
-          [disabled]="busy()"
-          (click)="save()"
-        >
-          Chuyển tiền
-        </ion-button>
+            <ion-icon slot="start" name="swap-horizontal" aria-hidden="true"></ion-icon>
+            Chuyển tiền
+          </ion-button>
+        </div>
       </section>
       <section class="mj-card">
-        <h2>Lịch sử chuyển hũ</h2>
+        <div class="mj-card-title">
+          <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+          <h2>Lịch sử chuyển hũ</h2>
+        </div>
         <div class="mj-filters">
-          <ion-input
-            data-testid="transfer-month"
-            class="ion-margin-bottom"
-            fill="outline"
-            labelPlacement="stacked"
-            label="Tháng"
-            type="month"
-            [max]="currentMonth"
-            [value]="month()"
-            (ionChange)="selectMonth(text($event))"
-          ></ion-input>
+          <div class="mj-field">
+            <span class="mj-label">Tháng</span>
+            <ion-input
+              data-testid="transfer-month"
+              class="ion-margin-bottom"
+              fill="outline"
+              aria-label="Tháng"
+              type="month"
+              [max]="currentMonth"
+              [value]="month()"
+              (ionChange)="selectMonth(text($event))"
+            ></ion-input>
+          </div>
         </div>
         @if (loadError()) {
           <p role="alert" data-testid="load-error">{{ loadError() }}</p>
@@ -173,6 +198,12 @@
             </ion-item>
           }
         </ion-list>
+        @if (!items().length && !loadError()) {
+          <div class="mj-empty">
+            <ion-img src="images/3d/icon-folder.webp" alt=""></ion-img>
+            <p>Chưa có giao dịch chuyển hũ</p>
+          </div>
+        }
 
         @if (cursor()) {
           <ion-button

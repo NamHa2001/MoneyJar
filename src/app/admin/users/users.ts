@@ -1,6 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { QueryDocumentSnapshot } from 'firebase/firestore';
-import { IonButton, IonContent, IonInput, IonSpinner } from '@ionic/angular';
+import { IonButton, IonContent, IonIcon, IonImg, IonInput, IonSpinner } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { downloadOutline, peopleOutline, searchOutline } from 'ionicons/icons';
 import { FIREBASE_AUTH } from '../../core/firebase/firebase';
 import { MESSAGES } from '../../core/messages';
 import { UserProfile } from '../../core/models';
@@ -20,7 +22,7 @@ const dateFormat = new Intl.DateTimeFormat('vi-VN', {
 
 @Component({
   selector: 'app-users',
-  imports: [ConfirmSheet, IonButton, IonContent, IonInput, IonSpinner, NoticeBox],
+  imports: [ConfirmSheet, IonButton, IonContent, IonIcon, IonImg, IonInput, IonSpinner, NoticeBox],
   templateUrl: './users.html',
   styleUrl: './users.scss',
 })
@@ -43,6 +45,20 @@ export class UsersPage {
   // Người đang chờ xác nhận đổi quyền
   readonly changing = signal<UserRow | null>(null);
   private cursor: QueryDocumentSnapshot<UserProfile> | null = null;
+
+  constructor() {
+    addIcons({ downloadOutline, peopleOutline, searchOutline });
+  }
+
+  // Chữ viết tắt trên ô tròn, ví dụ Nguyễn Văn A thành NA
+  initials(row: UserRow): string {
+    const words = row.displayName.split(/\s+/).filter(Boolean);
+    const picked = words.length > 1 ? [words[0], words[words.length - 1]] : words.slice(0, 1);
+    return picked
+      .map((w) => w[0])
+      .join('')
+      .toUpperCase();
+  }
 
   get myUid(): string | undefined {
     return this.auth.currentUser?.uid;

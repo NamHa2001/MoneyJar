@@ -8,6 +8,18 @@ export type WarningStatus = keyof typeof MESSAGES.warningLabels;
   template: `{{ text() }}`,
   host: { '[class]': 'status()' },
   styles: `
+    // Nhãn viên thuốc có chấm màu phía trước
+    :host::before {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      margin-right: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      vertical-align: middle;
+      content: '';
+    }
+
     :host {
       display: inline-block;
       padding: 3px 8px;

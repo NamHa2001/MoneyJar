@@ -1,8 +1,12 @@
+import { addIcons } from 'ionicons';
+import { arrowUp, checkmark, createOutline, searchOutline, timeOutline } from 'ionicons/icons';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   IonButton,
   IonContent,
+  IonIcon,
+  IonImg,
   IonInput,
   IonItem,
   IonLabel,
@@ -33,6 +37,8 @@ type Short = Extract<SaveOutcome, { kind: 'short' }>;
     ConfirmSheet,
     IonButton,
     IonContent,
+    IonIcon,
+    IonImg,
     IonInput,
     IonItem,
     IonLabel,
@@ -46,6 +52,10 @@ type Short = Extract<SaveOutcome, { kind: 'short' }>;
   templateUrl: './expense.html',
 })
 export class ExpensePage {
+  constructor() {
+    addIcons({ arrowUp, checkmark, createOutline, searchOutline, timeOutline });
+  }
+
   private readonly authService = inject(AuthService);
   private readonly deleteService = inject(DeleteService);
   readonly removing = signal<(Expense & { id: string }) | null>(null);

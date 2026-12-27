@@ -88,7 +88,7 @@ export const MESSAGES = {
 
   // Quản trị (SRS 8, 9)
   adminGoogleRequired: 'Tài khoản quản trị cần đăng nhập bằng Google với email đã xác minh',
-  totalUsers: (count: number) => `Tổng số tài khoản: ${count}`,
+  totalUsersLabel: 'Tổng số tài khoản:',
   grantAdminHeading: 'Cấp quyền Admin',
   revokeAdminHeading: 'Thu hồi quyền Admin',
   grantAdminConfirm: (email: string) => `Cấp quyền Admin cho ${email}?`,

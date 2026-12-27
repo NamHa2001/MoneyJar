@@ -1,93 +1,123 @@
 ion-content {
-  --background: var(--mj-bg);
+  --background: radial-gradient(1200px 600px at 100% 0%, #f1ecfd 0%, transparent 60%), var(--mj-bg);
   --color: var(--mj-text);
 }
 
 .page {
   max-width: 1600px;
-  padding: 24px;
+  padding: 32px 40px 40px;
 }
 
 ion-card {
   margin: 0;
-  box-shadow: var(--mj-shadow-sm);
 }
 
-// Thẻ số dư tím như ảnh mẫu, hình heo bên phải
+// Thẻ số dư: dải tím, vòng tròn mờ trang trí, hình heo bên phải
 .balance {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 200px;
-  padding: 32px;
-  border-radius: var(--mj-r-panel);
-  background: #6944cb;
-  box-shadow: var(--mj-shadow-float);
+  min-height: 264px;
+  padding: 36px 40px;
+  border-radius: 24px;
+  background: linear-gradient(120deg, #5d34d6 0%, #6f45e3 55%, #9a6cf3 100%);
+  box-shadow: 0 16px 40px rgba(93, 52, 214, 0.28);
   color: #fff;
   overflow: hidden;
+
+  &::before,
+  &::after {
+    position: absolute;
+    top: 50%;
+    right: 120px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 50%;
+    transform: translateY(-50%);
+    content: '';
+  }
+
+  &::before {
+    width: 420px;
+    height: 420px;
+    box-shadow:
+      0 0 0 60px rgba(255, 255, 255, 0.03),
+      0 0 0 120px rgba(255, 255, 255, 0.02);
+  }
+
+  &::after {
+    width: 260px;
+    height: 260px;
+  }
 
   .text {
     position: relative;
     z-index: 1;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 8px;
   }
 
   p {
+    display: flex;
+    align-items: center;
+    gap: 12px;
     margin: 0;
-    font-size: 16px;
-    font-weight: 500;
-    opacity: 0.9;
+    font-size: 18px;
+    font-weight: 600;
+
+    ion-icon {
+      font-size: 22px;
+    }
   }
 
   strong {
-    font-size: 48px;
-    font-weight: 600;
-    line-height: 1.15;
+    font-size: 56px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
   }
 
   span {
-    font-size: 14px;
-    opacity: 0.85;
+    font-size: 15px;
+    opacity: 0.9;
+    white-space: pre;
   }
 
-  // Nền ảnh gần trùng màu thẻ, làm mờ mép ảnh để không lộ khung
-  img {
+  .art {
     position: absolute;
     top: 50%;
-    right: 32px;
-    width: 280px;
-    height: auto;
+    right: 120px;
+    z-index: 1;
+    width: 240px;
+    height: 240px;
     transform: translateY(-50%);
-    mask-image: radial-gradient(closest-side, #000 72%, transparent);
+    filter: drop-shadow(0 16px 24px rgba(40, 10, 120, 0.35));
   }
 }
 
 .actions {
   display: flex;
-  gap: 12px;
-  margin-top: 24px;
+  gap: 16px;
+  margin-top: 28px;
 
   ion-button {
-    width: 160px;
-    height: 44px;
+    width: 156px;
+    height: 48px;
     margin: 0;
-    font-size: 15px;
-    font-weight: 600;
+    font-size: 16px;
   }
 
   .income {
     --background: #fff;
     --background-hover: #fff;
-    --color: var(--mj-accent-ink);
+    --color: var(--mj-accent);
+    --box-shadow: 0 6px 16px rgba(40, 10, 120, 0.2);
   }
 
   .expense {
-    --background: rgba(255, 255, 255, 0.16);
-    --background-hover: rgba(255, 255, 255, 0.24);
+    --background: rgba(255, 255, 255, 0.12);
+    --background-hover: rgba(255, 255, 255, 0.2);
     --color: #fff;
-    --border-color: rgba(255, 255, 255, 0.5);
+    --border-color: rgba(255, 255, 255, 0.55);
     --border-style: solid;
     --border-width: 1px;
   }
@@ -97,12 +127,11 @@ ion-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 32px 0 16px;
+  margin: 40px 0 20px;
 
   h2 {
     margin: 0;
-    font-size: 20px;
-    font-weight: 600;
+    font-size: 22px;
   }
 
   a {
@@ -110,54 +139,51 @@ ion-card {
     align-items: center;
     gap: 4px;
     color: var(--mj-accent);
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 15px;
+    font-weight: 700;
     text-decoration: none;
   }
 }
 
 .jars {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
 }
 
+// Thẻ hũ: nền trắng, góc trên trái ánh nhẹ màu hũ
 .jar {
+  --jar: var(--mj-accent);
   border: 1px solid var(--mj-line);
-  border-radius: var(--mj-r-card);
-  background: var(--mj-card);
+  border-radius: var(--mj-r-panel);
+  background:
+    radial-gradient(
+      260px 180px at 0% 0%,
+      color-mix(in srgb, var(--jar) 9%, transparent) 0%,
+      transparent 70%
+    ),
+    var(--mj-card);
+  box-shadow: 0 8px 24px rgba(60, 40, 120, 0.06);
   color: var(--mj-text);
-  transition: box-shadow 160ms var(--mj-ease);
+  transition:
+    box-shadow 160ms var(--mj-ease),
+    transform 160ms var(--mj-ease);
 
   &:hover {
-    box-shadow: var(--mj-shadow-float);
+    box-shadow: 0 16px 32px rgba(60, 40, 120, 0.12);
+    transform: translateY(-2px);
   }
 }
 
 .row {
   display: flex;
-  gap: 16px;
-  padding: 20px;
-}
+  gap: 20px;
+  padding: 24px;
 
-// Icon hũ trên nền nhạt cùng màu hũ
-.tile {
-  position: relative;
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--mj-r-card);
-  font-size: 24px;
-
-  &::before {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: currentColor;
-    opacity: 0.12;
-    content: '';
+  app-jar-art {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
   }
 }
 
@@ -177,26 +203,30 @@ ion-card {
 
   .name {
     overflow: hidden;
-    font-size: 16px;
-    font-weight: 500;
+    font-size: 18px;
+    font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   strong {
-    font-size: 24px;
-    font-weight: 600;
+    font-size: 28px;
   }
 
   small {
-    color: var(--mj-muted);
-    font-size: 13px;
+    color: var(--mj-text-2);
+    font-size: 14px;
+
+    b {
+      color: var(--mj-text);
+    }
   }
 }
 
 ion-progress-bar {
-  --background: var(--mj-raised);
+  --background: #efedf6;
   height: 8px;
+  margin-top: 8px;
   border-radius: 4px;
 }
 
@@ -204,37 +234,48 @@ ion-progress-bar {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 40px 24px;
-  border: 1px dashed var(--mj-line);
-  border-radius: var(--mj-r-card);
+  padding: 48px 24px;
+  border: 1px solid var(--mj-line);
+  border-radius: var(--mj-r-panel);
   background: var(--mj-card);
+  box-shadow: 0 8px 24px rgba(60, 40, 120, 0.06);
   color: var(--mj-text);
   text-align: center;
 
-  .tile {
-    width: 56px;
-    height: 56px;
-    color: var(--mj-accent);
-    font-size: 28px;
+  .empty-art {
+    width: 180px;
+    height: 180px;
+    filter: drop-shadow(0 16px 24px rgba(106, 63, 208, 0.18));
   }
 
   h3 {
-    margin: 16px 0 4px;
-    font-size: 18px;
-    font-weight: 600;
+    margin: 16px 0 8px;
+    font-size: 22px;
   }
 
   p {
-    margin: 0 0 20px;
+    margin: 0 0 24px;
     color: var(--mj-text-2);
-    font-size: 14px;
+    font-size: 15px;
   }
 
   ion-button {
-    height: 44px;
+    --background: var(--mj-grad);
+    --box-shadow: var(--mj-shadow-btn);
+    height: 48px;
     margin: 0;
-    font-size: 15px;
-    font-weight: 600;
+    font-size: 16px;
+  }
+}
+
+// Máy tính bảng
+@media (max-width: 991px) {
+  .page {
+    padding: 24px;
+  }
+
+  .balance .art {
+    right: 40px;
   }
 }
 
@@ -246,14 +287,20 @@ ion-progress-bar {
 
   .balance {
     min-height: 0;
-    padding: 20px;
+    padding: 24px 20px;
+    border-radius: 20px;
+
+    &::before,
+    &::after {
+      right: -40px;
+    }
 
     p {
-      font-size: 14px;
+      font-size: 15px;
     }
 
     strong {
-      font-size: 32px;
+      font-size: 34px;
     }
 
     span {
@@ -264,29 +311,32 @@ ion-progress-bar {
       width: 100%;
     }
 
-    img {
-      top: 12px;
-      right: -8px;
-      width: 140px;
+    .art {
+      top: 8px;
+      right: 0;
+      width: 132px;
+      height: 132px;
       transform: none;
     }
   }
 
   .actions {
-    margin-top: 16px;
+    gap: 12px;
+    margin-top: 20px;
 
     ion-button {
       flex: 1;
       width: auto;
-      height: 40px;
+      height: 44px;
+      font-size: 15px;
     }
   }
 
   .section {
-    margin: 24px 0 12px;
+    margin: 28px 0 16px;
 
     h2 {
-      font-size: 18px;
+      font-size: 20px;
     }
   }
 
@@ -296,16 +346,16 @@ ion-progress-bar {
   }
 
   .row {
+    gap: 16px;
     padding: 16px;
-  }
 
-  .tile {
-    width: 44px;
-    height: 44px;
-    font-size: 22px;
+    app-jar-art {
+      width: 56px;
+      height: 56px;
+    }
   }
 
   .info strong {
-    font-size: 20px;
+    font-size: 24px;
   }
 }

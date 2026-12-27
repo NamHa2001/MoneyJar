@@ -18,36 +18,58 @@
     @if (templates(); as list) {
       <div class="templates">
         @for (template of list; track template.id) {
-          <section class="mj-card template">
-            <div class="top">
-              <h2>{{ template.name }}</h2>
-              <span class="count">{{ template.jars.length }} hũ · {{ total(template) }}%</span>
-            </div>
-            <div class="jars">
-              @for (jar of template.jars; track $index) {
-                <span class="jar" [style.color]="jar.color">
-                  <ion-icon [name]="jar.icon" aria-hidden="true"></ion-icon>
-                  <span>{{ jar.name }} {{ jar.allocationPercent }}%</span>
-                </span>
-              }
-            </div>
-            <div class="mj-actions">
-              <ion-button fill="outline" [disabled]="busy()" (click)="edit(template)"
-                >Sửa</ion-button
-              >
-              <ion-button
-                fill="outline"
-                color="danger"
-                [disabled]="busy()"
-                (click)="removing.set(template)"
-              >
-                Xóa
-              </ion-button>
+          <section class="template" [class.student]="template.id === 'studentBasic'">
+            <header class="band">
+              <div>
+                <h2>{{ template.name }}</h2>
+                <span class="count">{{ template.jars.length }} hũ · {{ total(template) }}%</span>
+              </div>
+              <ion-img
+                [src]="
+                  template.id === 'studentBasic'
+                    ? 'images/3d/books-coins.webp'
+                    : 'images/3d/piggy-star.webp'
+                "
+                alt=""
+              ></ion-img>
+            </header>
+            <div class="body">
+              <!-- Thanh chia tỷ lệ của bộ mẫu -->
+              <div class="split">
+                @for (jar of template.jars; track $index) {
+                  <span
+                    [style.flex-grow]="jar.allocationPercent"
+                    [style.background]="jar.color"
+                  ></span>
+                }
+              </div>
+              <div class="jars" [class.few]="template.jars.length <= 2">
+                @for (jar of template.jars; track $index) {
+                  <span class="jar" [style.--jar]="jar.color">
+                    <ion-icon [name]="jar.icon" aria-hidden="true"></ion-icon>
+                    <span class="name">{{ jar.name }}</span>
+                    <b>{{ jar.allocationPercent }}%</b>
+                  </span>
+                }
+              </div>
+              <div class="mj-actions">
+                <ion-button class="edit" [disabled]="busy()" (click)="edit(template)">
+                  <ion-icon slot="start" name="create-outline" aria-hidden="true"></ion-icon>
+                  Sửa
+                </ion-button>
+                <ion-button class="remove" [disabled]="busy()" (click)="removing.set(template)">
+                  <ion-icon slot="start" name="trash-outline" aria-hidden="true"></ion-icon>
+                  Xóa
+                </ion-button>
+              </div>
             </div>
           </section>
         } @empty {
           <section class="mj-card">
-            <p class="empty">{{ messages.noTemplates }}</p>
+            <div class="mj-empty">
+              <ion-img src="images/3d/jar-sprout.webp" alt=""></ion-img>
+              <p>{{ messages.noTemplates }}</p>
+            </div>
           </section>
         }
       </div>
@@ -59,18 +81,25 @@
       <ng-template>
         @if (draft(); as d) {
           <ion-content class="template-edit">
-            <h2>{{ d.id ? 'Sửa bộ mẫu' : 'Thêm bộ mẫu' }}</h2>
-            <ion-input
-              label="Tên bộ mẫu"
-              labelPlacement="stacked"
-              fill="outline"
-              [value]="d.name"
-              (ionInput)="setName($event.detail.value ?? '')"
-            />
+            <div class="edit-head">
+              <ion-icon name="grid-outline" aria-hidden="true"></ion-icon>
+              <h2>{{ d.id ? 'Sửa bộ mẫu' : 'Thêm bộ mẫu' }}</h2>
+            </div>
+            <div class="mj-field">
+              <span class="mj-label">Tên bộ mẫu</span>
+              <ion-input
+                aria-label="Tên bộ mẫu"
+                fill="outline"
+                [value]="d.name"
+                (ionInput)="setName($event.detail.value ?? '')"
+              />
+            </div>
 
             <div class="list-head">
-              <strong>Các hũ</strong>
-              <span [class.bad]="draftTotal() !== 100">Tổng tỷ lệ: {{ draftTotal() }}%</span>
+              <span class="mj-label">Các hũ</span>
+              <span [class.bad]="draftTotal() !== 100">
+                Tổng tỷ lệ: <b>{{ draftTotal() }}%</b>
+              </span>
             </div>
             <div class="picker">
               @for (jar of d.jars; track $index; let i = $index) {
@@ -78,11 +107,12 @@
                   type="button"
                   class="pick"
                   [class.selected]="selected() === i"
-                  [style.color]="jar.color"
+                  [style.--jar]="jar.color"
                   (click)="selected.set(i)"
                 >
                   <ion-icon [name]="jar.icon" aria-hidden="true"></ion-icon>
-                  <span>{{ jar.name || 'Hũ ' + (i + 1) }} {{ jar.allocationPercent || 0 }}%</span>
+                  <span>{{ jar.name || 'Hũ ' + (i + 1) }}</span>
+                  <b>{{ jar.allocationPercent || 0 }}%</b>
                 </button>
               }
               @if (d.jars.length < maxJars) {
@@ -96,42 +126,54 @@
             @if (d.jars[selected()]; as jar) {
               <div class="jar-edit">
                 <div class="row">
-                  <ion-input
-                    label="Tên hũ"
-                    labelPlacement="stacked"
-                    fill="outline"
-                    [maxlength]="nameMaxLength"
-                    [value]="jar.name"
-                    (ionInput)="changeJar({ name: $event.detail.value ?? '' })"
-                  />
-                  <ion-input
-                    label="Tỷ lệ (%)"
-                    labelPlacement="stacked"
-                    fill="outline"
-                    type="number"
-                    inputmode="numeric"
-                    [value]="jar.allocationPercent || ''"
-                    (ionInput)="changeJar({ allocationPercent: +($event.detail.value ?? 0) })"
-                  />
+                  <div class="mj-field">
+                    <span class="mj-label">Tên hũ</span>
+                    <ion-input
+                      aria-label="Tên hũ"
+                      fill="outline"
+                      [maxlength]="nameMaxLength"
+                      [value]="jar.name"
+                      (ionInput)="changeJar({ name: $event.detail.value ?? '' })"
+                    />
+                  </div>
+                  <div class="mj-field">
+                    <span class="mj-label">Tỷ lệ (%)</span>
+                    <ion-input
+                      aria-label="Tỷ lệ (%)"
+                      fill="outline"
+                      type="number"
+                      inputmode="numeric"
+                      [value]="jar.allocationPercent || ''"
+                      (ionInput)="changeJar({ allocationPercent: +($event.detail.value ?? 0) })"
+                    />
+                  </div>
                 </div>
+                <span class="mj-label">Màu sắc</span>
                 <div class="choices">
                   @for (color of colors; track color) {
                     <button
                       type="button"
-                      class="choice"
+                      class="color"
                       [class.selected]="jar.color === color"
                       [style.background]="color"
+                      [style.--ring]="color"
                       [attr.aria-label]="'Màu ' + color"
                       (click)="changeJar({ color })"
-                    ></button>
+                    >
+                      @if (jar.color === color) {
+                        <ion-icon name="checkmark" aria-hidden="true"></ion-icon>
+                      }
+                    </button>
                   }
                 </div>
+                <span class="mj-label">Biểu tượng</span>
                 <div class="choices">
                   @for (icon of icons; track icon) {
                     <button
                       type="button"
-                      class="choice"
+                      class="icon"
                       [class.selected]="jar.icon === icon"
+                      [style.--ring]="jar.color"
                       [attr.aria-label]="icon"
                       (click)="changeJar({ icon })"
                     >
@@ -140,7 +182,12 @@
                   }
                 </div>
                 @if (d.jars.length > 1) {
-                  <ion-button fill="clear" color="danger" (click)="removeJar(selected())">
+                  <ion-button
+                    fill="clear"
+                    color="danger"
+                    class="drop"
+                    (click)="removeJar(selected())"
+                  >
                     <ion-icon slot="start" name="close-outline" aria-hidden="true"></ion-icon>
                     Bỏ hũ này
                   </ion-button>
@@ -151,9 +198,12 @@
             @if (formError()) {
               <p class="error" role="alert">{{ formError() }}</p>
             }
-            <div class="mj-actions">
-              <ion-button fill="outline" color="medium" (click)="draft.set(null)">Hủy</ion-button>
-              <ion-button [disabled]="busy()" (click)="save()">Lưu</ion-button>
+            <div class="mj-actions foot">
+              <ion-button fill="outline" class="cancel" (click)="draft.set(null)">Hủy</ion-button>
+              <ion-button class="save" [disabled]="busy()" (click)="save()">
+                <ion-icon slot="start" name="checkmark" aria-hidden="true"></ion-icon>
+                Lưu
+              </ion-button>
             </div>
           </ion-content>
         }

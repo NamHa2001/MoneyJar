@@ -1,20 +1,77 @@
-// Mỗi hũ một ô số liệu
+// Ô chọn tháng ở góc phải đầu trang
+.month {
+  width: 212px;
+}
+
+.chart-card {
+  padding: 24px 28px;
+}
+
+.chart {
+  position: relative;
+  height: 300px;
+}
+
+// Chữ và hình hiện giữa biểu đồ khi tháng chưa có khoản chi
+.chart-empty {
+  position: absolute;
+  inset: 0 0 32px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+
+  ion-img {
+    width: 88px;
+    height: 88px;
+  }
+
+  p {
+    margin: 4px 0 0;
+    padding: 0 8px;
+    background: #fff;
+    color: var(--mj-text-2);
+    font-size: 15px;
+  }
+}
+
+.section-title {
+  margin: 0 0 20px;
+  font-size: 22px;
+}
+
+// Mỗi hũ một thẻ, góc trên ánh nhẹ màu hũ
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
 }
 
 .stat {
-  padding: 16px;
+  --jar: var(--mj-accent);
+  padding: 20px;
   border: 1px solid var(--mj-line);
-  border-radius: var(--mj-r-card);
-  background: var(--mj-bg);
+  border-radius: var(--mj-r-panel);
+  background:
+    radial-gradient(
+      240px 160px at 0% 0%,
+      color-mix(in srgb, var(--jar) 10%, transparent) 0%,
+      transparent 70%
+    ),
+    #fff;
+  box-shadow: 0 8px 24px rgba(60, 40, 120, 0.06);
+
+  .stat-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
 
   h3 {
-    margin: 0 0 8px;
-    font-size: 16px;
-    font-weight: 500;
+    margin: 0;
+    font-size: 18px;
   }
 
   .hidden {
@@ -23,17 +80,31 @@
   }
 
   p {
-    margin: 4px 0 0;
+    margin: 8px 0 0;
     color: var(--mj-text-2);
     font-size: 14px;
+
+    b {
+      color: var(--mj-text);
+    }
   }
 
   .spent {
     color: var(--mj-text);
-    font-size: 15px;
+    font-size: 16px;
+  }
+}
 
-    strong {
-      font-size: 18px;
-    }
+@media (max-width: 767px) {
+  .mj-head {
+    flex-wrap: wrap;
+  }
+
+  .month {
+    width: 100%;
+  }
+
+  .chart-card {
+    padding: 16px;
   }
 }

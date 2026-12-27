@@ -1,26 +1,75 @@
-.total {
-  margin: 0 0 16px;
-  font-size: 16px;
-  font-weight: 500;
+// Tổng số tài khoản và bộ lọc nằm cùng một thẻ
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px minmax(0, 1.4fr);
+  gap: 20px;
+  align-items: end;
+  padding: 20px 24px 4px;
+
+  .total {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    font-size: 17px;
+    font-weight: 700;
+
+    ion-icon {
+      padding: 8px;
+      border-radius: 10px;
+      background: var(--mj-accent-soft);
+      color: var(--mj-accent);
+      font-size: 22px;
+    }
+
+    strong {
+      color: var(--mj-accent);
+      font-size: 24px;
+    }
+  }
 }
 
-// Mỗi người một dòng: tên và email, ngày đăng ký, vai trò, thao tác
+.table {
+  padding: 0;
+  overflow: hidden;
+}
+
+// Mỗi người một dòng: tài khoản, ngày đăng ký, vai trò, thao tác
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 110px 110px 170px;
-  gap: 12px;
+  grid-template-columns: minmax(0, 2.2fr) 1fr 1fr 1.2fr;
+  gap: 16px;
   align-items: center;
-  padding: 12px 0;
+  padding: 12px 24px;
   border-bottom: 1px solid var(--mj-line);
+
+  &.head {
+    padding: 16px 24px;
+    background: #faf8fe;
+    color: var(--mj-text-2);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .act {
+    justify-self: end;
+  }
 }
 
 .who {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 12px;
   min-width: 0;
 
+  .names {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
   strong,
-  span {
+  .names span {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -30,71 +79,130 @@
     font-size: 15px;
   }
 
-  span {
+  .names span {
     color: var(--mj-text-2);
     font-size: 14px;
   }
 }
 
+// Ô chữ viết tắt, màu xoay vòng theo dòng
+.avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 700;
+
+  &.tone-0 {
+    background: #efe9fd;
+    color: #6a3fd0;
+  }
+
+  &.tone-1 {
+    background: #e6f0ff;
+    color: #2563eb;
+  }
+
+  &.tone-2 {
+    background: #def7f0;
+    color: #0f9f7a;
+  }
+
+  &.tone-3 {
+    background: #ffeede;
+    color: #d9480f;
+  }
+
+  &.tone-4 {
+    background: #fde7ef;
+    color: #d6337a;
+  }
+}
+
 .date {
   color: var(--mj-text-2);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .role {
   justify-self: start;
-  padding: 3px 8px;
-  border-radius: var(--mj-r-tag);
-  background: var(--mj-raised);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #f0eff4;
   color: var(--mj-text-2);
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
 
   &.admin {
-    background: var(--mj-accent);
-    color: #fff;
+    background: var(--mj-accent-soft);
+    color: var(--mj-accent);
   }
 }
 
-.me {
-  color: var(--mj-muted);
+.act ion-button {
+  margin: 0;
   font-size: 14px;
-  text-align: center;
+  font-weight: 700;
 }
 
-.empty {
-  margin: 8px 0;
+.me {
   color: var(--mj-text-2);
+  font-size: 14px;
 }
 
 .more {
-  margin-top: 16px;
+  padding: 16px 24px;
 }
 
 ion-spinner {
   display: block;
-  margin: 12px auto;
+  margin: 16px auto;
+}
+
+@media (max-width: 991px) {
+  .overview {
+    grid-template-columns: 1fr 1fr;
+
+    .total {
+      grid-column: 1 / -1;
+      margin-bottom: 0;
+    }
+  }
 }
 
 @media (max-width: 767px) {
+  .overview {
+    grid-template-columns: 1fr;
+    padding: 16px 16px 0;
+  }
+
   .row {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px 12px;
+    padding: 16px;
+
+    &.head {
+      display: none;
+    }
   }
 
   .date {
     grid-column: 1;
     grid-row: 2;
+    padding-left: 52px;
     font-size: 13px;
   }
 
   .role {
     grid-column: 2;
     grid-row: 1;
+    justify-self: end;
   }
 
-  ion-button,
-  .me {
+  .act {
     grid-column: 2;
     grid-row: 2;
   }

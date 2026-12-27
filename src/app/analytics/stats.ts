@@ -8,6 +8,7 @@ export interface JarStat {
   id: string;
   name: string;
   color: string;
+  icon: string;
   spent: number;
   hidden: boolean;
   // Chỉ có ở tháng hiện tại, với hũ đang hoạt động
@@ -40,6 +41,7 @@ export function currentMonthStats(data: MonthData, recent: Expense[], now: Date)
         id: jar.id,
         name: jar.name,
         color: jar.color,
+        icon: jar.icon,
         spent: data.expenses
           .filter((e) => e.jarId === jar.id)
           .reduce((sum, e) => sum + e.amount, 0),
@@ -68,6 +70,7 @@ export function closedMonthStats(data: MonthData, snapshot: MonthSnapshot): JarS
       id,
       name: snapshot.jars[id].name,
       color: live.get(id)!.color,
+      icon: live.get(id)!.icon,
       spent: snapshot.jars[id].availableBudget - snapshot.jars[id].closingBalance,
       hidden: !live.get(id)!.isActive,
     }));

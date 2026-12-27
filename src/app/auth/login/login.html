@@ -3,7 +3,7 @@
     <section class="card">
       <div class="brand">
         <span class="logo"><ion-icon name="wallet" aria-hidden="true"></ion-icon></span>
-        MoneyJar
+        <span>Money<span class="jar">Jar</span></span>
       </div>
 
       <main>
@@ -38,7 +38,9 @@
                   autocomplete="name"
                   [value]="name()"
                   (ionInput)="name.set(text($event))"
-                ></ion-input>
+                >
+                  <ion-icon slot="start" name="person-outline" aria-hidden="true"></ion-icon>
+                </ion-input>
               </div>
             }
 
@@ -52,7 +54,9 @@
                 autocomplete="email"
                 [value]="email()"
                 (ionInput)="email.set(text($event))"
-              ></ion-input>
+              >
+                <ion-icon slot="start" name="mail-outline" aria-hidden="true"></ion-icon>
+              </ion-input>
             </div>
 
             @if (mode() !== 'forgot') {
@@ -67,7 +71,13 @@
                   [value]="password()"
                   (ionInput)="password.set(text($event))"
                 >
-                  <ion-input-password-toggle slot="end" color="dark"></ion-input-password-toggle>
+                  <ion-icon slot="start" name="lock-closed-outline" aria-hidden="true"></ion-icon>
+                  <ion-input-password-toggle
+                    slot="end"
+                    color="medium"
+                    showIcon="eye-outline"
+                    hideIcon="eye-off-outline"
+                  ></ion-input-password-toggle>
                 </ion-input>
               </div>
             }
@@ -84,7 +94,13 @@
                   [value]="confirm()"
                   (ionInput)="confirm.set(text($event))"
                 >
-                  <ion-input-password-toggle slot="end" color="dark"></ion-input-password-toggle>
+                  <ion-icon slot="start" name="lock-closed-outline" aria-hidden="true"></ion-icon>
+                  <ion-input-password-toggle
+                    slot="end"
+                    color="medium"
+                    showIcon="eye-outline"
+                    hideIcon="eye-off-outline"
+                  ></ion-input-password-toggle>
                 </ion-input>
               </div>
             }
@@ -124,9 +140,12 @@
                 <ion-spinner name="crescent"></ion-spinner>
               } @else if (mode() === 'login') {
                 Đăng nhập
+                <ion-icon slot="end" name="arrow-forward" aria-hidden="true"></ion-icon>
               } @else if (mode() === 'register') {
                 Tạo tài khoản
+                <ion-icon slot="end" name="arrow-forward" aria-hidden="true"></ion-icon>
               } @else {
+                <ion-icon slot="start" name="paper-plane-outline" aria-hidden="true"></ion-icon>
                 Gửi hướng dẫn
               }
             </ion-button>
@@ -178,6 +197,7 @@
           } @else {
             <p class="switch">
               <button type="button" class="link" [disabled]="busy()" (click)="show('login')">
+                <ion-icon name="arrow-back" aria-hidden="true"></ion-icon>
                 Quay lại đăng nhập
               </button>
             </p>
@@ -195,11 +215,11 @@
         }
       </main>
 
-      <aside class="art" [class.image-only]="!art[mode()].title" aria-hidden="true">
-        @if (art[mode()].title) {
-          <h2>{{ art[mode()].title }}</h2>
-        }
-        <img [src]="art[mode()].image" alt="" width="640" height="640" />
+      <aside class="art" aria-hidden="true">
+        <h2>Tiết kiệm hôm nay,<br />an tâm ngày mai</h2>
+        <div class="stage">
+          <ion-img [src]="art[mode()]" alt=""></ion-img>
+        </div>
       </aside>
     </section>
   </div>

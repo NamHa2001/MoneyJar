@@ -5,74 +5,99 @@
         <h1>Quản lý người dùng</h1>
         <p>Xem, tìm và phân quyền các tài khoản</p>
       </div>
-      <ion-button fill="outline" [disabled]="busy()" (click)="exportCsv()">Xuất CSV</ion-button>
+      <ion-button fill="outline" [disabled]="busy()" (click)="exportCsv()">
+        <ion-icon slot="start" name="download-outline" aria-hidden="true"></ion-icon>
+        Xuất CSV
+      </ion-button>
     </header>
 
     @if (error()) {
       <app-notice-box [heading]="error()" />
     }
 
-    <section class="mj-card">
-      @if (total() !== null) {
-        <p class="total">{{ messages.totalUsers(total()!) }}</p>
-      }
-      <div class="mj-filters">
+    <section class="mj-card overview">
+      <div class="total">
+        <ion-icon name="people-outline" aria-hidden="true"></ion-icon>
+        <span>{{ messages.totalUsersLabel }}</span>
+        @if (total() !== null) {
+          <strong>{{ total() }}</strong>
+        }
+      </div>
+      <div class="mj-field">
+        <span class="mj-label">Tháng đăng ký</span>
         <ion-input
           fill="outline"
-          labelPlacement="stacked"
-          label="Tháng đăng ký"
+          aria-label="Tháng đăng ký"
           type="month"
           [max]="currentMonth"
           [value]="month()"
           (ionChange)="setMonth(text($event))"
         ></ion-input>
+      </div>
+      <div class="mj-field">
+        <span class="mj-label">Tìm theo họ tên hoặc email</span>
         <ion-input
           fill="outline"
-          labelPlacement="stacked"
-          label="Tìm theo họ tên hoặc email"
+          aria-label="Tìm theo họ tên hoặc email"
           [debounce]="400"
           [value]="keyword()"
           (ionInput)="setKeyword(text($event))"
-        ></ion-input>
+        >
+          <ion-icon slot="start" name="search-outline" aria-hidden="true"></ion-icon>
+        </ion-input>
       </div>
     </section>
 
-    <section class="mj-card">
-      @for (row of rows(); track row.uid) {
+    <section class="mj-card table">
+      <div class="row head" aria-hidden="true">
+        <span>Tài khoản</span>
+        <span>Ngày đăng ký</span>
+        <span>Vai trò</span>
+        <span class="act">Thao tác</span>
+      </div>
+      @for (row of rows(); track row.uid; let i = $index) {
         <div class="row">
           <div class="who">
-            <strong>{{ row.displayName }}</strong>
-            <span>{{ row.email }}</span>
+            <span class="avatar" [class]="'avatar tone-' + (i % 5)">{{ initials(row) }}</span>
+            <div class="names">
+              <strong>{{ row.displayName }}</strong>
+              <span>{{ row.email }}</span>
+            </div>
           </div>
           <span class="date">{{ date(row) }}</span>
           <span class="role" [class.admin]="row.role === 'admin'">
             {{ row.role === 'admin' ? 'Admin' : 'Người dùng' }}
           </span>
-          @if (row.uid !== myUid) {
-            <ion-button
-              fill="clear"
-              [color]="row.role === 'admin' ? 'danger' : 'primary'"
-              [disabled]="busy()"
-              (click)="changing.set(row)"
-            >
-              {{ row.role === 'admin' ? 'Thu hồi quyền' : 'Cấp quyền Admin' }}
-            </ion-button>
-          } @else {
-            <span class="me">Bạn</span>
-          }
+          <div class="act">
+            @if (row.uid !== myUid) {
+              <ion-button
+                fill="clear"
+                [color]="row.role === 'admin' ? 'danger' : 'primary'"
+                [disabled]="busy()"
+                (click)="changing.set(row)"
+              >
+                {{ row.role === 'admin' ? 'Thu hồi quyền' : 'Cấp quyền Admin' }}
+              </ion-button>
+            } @else {
+              <span class="me">Bạn</span>
+            }
+          </div>
         </div>
       } @empty {
         @if (!loading()) {
-          <p class="empty">Không có người dùng</p>
+          <div class="mj-empty">
+            <ion-img src="images/3d/icon-folder.webp" alt=""></ion-img>
+            <p>Không có người dùng</p>
+          </div>
         }
       }
 
       @if (loading()) {
         <ion-spinner aria-label="Đang tải"></ion-spinner>
       } @else if (hasMore()) {
-        <ion-button class="more" expand="block" fill="outline" (click)="load()"
-          >Tải thêm</ion-button
-        >
+        <div class="more">
+          <ion-button expand="block" fill="outline" (click)="load()">Tải thêm</ion-button>
+        </div>
       }
     </section>
 

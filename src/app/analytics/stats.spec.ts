@@ -45,7 +45,14 @@ describe('thống kê', () => {
     } as unknown as MonthSnapshot;
     const stats = closedMonthStats({ ...none, jars: [jar('a'), jar('moi')] }, snapshot);
     expect(stats).toEqual([
-      { id: 'a', name: 'Tên cũ', color: '#F97316', spent: 240_000, hidden: false },
+      {
+        id: 'a',
+        name: 'Tên cũ',
+        color: '#F97316',
+        icon: 'home-outline',
+        spent: 240_000,
+        hidden: false,
+      },
     ]);
   });
 

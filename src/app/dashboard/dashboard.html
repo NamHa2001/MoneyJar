@@ -7,7 +7,7 @@
     @if (jars(); as list) {
       <ion-card class="balance">
         <div class="text">
-          <p>Tổng số dư</p>
+          <p><ion-icon name="wallet-outline" aria-hidden="true"></ion-icon>Tổng số dư</p>
           <strong>{{ total() | vnd }}</strong>
           <span>{{ summary() }}</span>
           <div class="actions">
@@ -21,7 +21,7 @@
             </ion-button>
           </div>
         </div>
-        <img src="images/home-piggy.webp" alt="" width="768" height="512" />
+        <ion-img class="art" src="images/3d/piggy-coin.webp" alt=""></ion-img>
       </ion-card>
 
       <div class="section">
@@ -42,11 +42,10 @@
               class="jar"
               routerLink="/jars"
               [attr.data-testid]="'jar-card-' + jar.id"
+              [style.--jar]="jar.color"
             >
               <div class="row">
-                <span class="tile" [style.color]="jar.color">
-                  <ion-icon [name]="jar.icon" aria-hidden="true"></ion-icon>
-                </span>
+                <app-jar-art [icon]="jar.icon" [color]="jar.color" />
                 <div class="info">
                   <div class="top">
                     <span class="name">{{ jar.name }}</span>
@@ -57,7 +56,9 @@
                     [value]="progress(jar)"
                     [style.--progress-background]="jar.color"
                   ></ion-progress-bar>
-                  <small>Ngân sách tháng {{ jar.availableBudget | vnd }}</small>
+                  <small
+                    >Ngân sách tháng <b>{{ jar.availableBudget | vnd }}</b></small
+                  >
                 </div>
               </div>
             </ion-card>
@@ -65,7 +66,7 @@
         </div>
       } @else {
         <ion-card class="no-jars">
-          <span class="tile"><ion-icon name="wallet-outline" aria-hidden="true"></ion-icon></span>
+          <ion-img class="empty-art" src="images/3d/jar-sprout.webp" alt=""></ion-img>
           <h3>Bạn chưa có hũ nào</h3>
           <p>Tạo các hũ để chia tiền sinh hoạt mỗi tháng</p>
           <ion-button routerLink="/jars">
