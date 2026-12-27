@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { JAR_COLORS } from '../core/models/jar-colors';
 import { Router } from '@angular/router';
 import {
@@ -41,6 +41,7 @@ import {
   removeJar,
   totalPercent,
 } from './jar-plan';
+import { JarDraftStore } from './jar-draft-store';
 import { JarService } from './jar.service';
 
 @Component({
@@ -61,9 +62,10 @@ import { JarService } from './jar.service';
   templateUrl: './jars.html',
   styleUrl: './jars.scss',
 })
-export class JarsPage {
+export class JarsPage implements OnDestroy {
   private readonly auth = inject(FIREBASE_AUTH);
   private readonly service = inject(JarService);
+  private readonly drafts = inject(JarDraftStore);
   readonly network = inject(NetworkStatus);
   readonly router = inject(Router);
 
@@ -116,7 +118,19 @@ export class JarsPage {
     if (!uid || (uid === this.uid && this.dirty())) return;
     this.uid = uid;
     this.notice.set('');
+    // Trang vừa bị gỡ lúc còn sửa dở thì lấy lại bản nháp
+    const kept = this.drafts.take(uid);
+    if (kept) {
+      this.plan.set(kept);
+      this.dirty.set(true);
+      return;
+    }
     await this.reload();
+  }
+
+  ngOnDestroy(): void {
+    const plan = this.plan();
+    if (plan && this.dirty()) this.drafts.keep(this.uid, plan);
   }
 
   async reload(): Promise<void> {
