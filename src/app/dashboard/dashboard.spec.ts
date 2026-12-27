@@ -1,6 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { NavController } from '@ionic/angular';
 import { AuthService } from '../core/auth/auth-service';
+import { FIREBASE_AUTH } from '../core/firebase/firebase';
+import { MonthService } from '../core/month/month.service';
+import { NetworkStatus } from '../core/network/network-status';
+import { JarService } from '../jars/jar.service';
 import { DashboardPage } from './dashboard';
 
 describe('DashboardPage', () => {
@@ -22,5 +26,34 @@ describe('DashboardPage', () => {
     await fixture.componentInstance.logout();
 
     expect(calls).toEqual(['logout', '/login']);
+  });
+
+  it('kết sổ tháng trước rồi mới đọc hũ', async () => {
+    const calls: string[] = [];
+    TestBed.overrideProvider(FIREBASE_AUTH, {
+      useValue: { authStateReady: async () => {}, currentUser: { uid: 'u1' } },
+    });
+    TestBed.overrideProvider(NetworkStatus, { useValue: { online: () => true } });
+    TestBed.overrideProvider(MonthService, {
+      useValue: {
+        ensureCurrentMonth: async (uid: string) => {
+          calls.push('month ' + uid);
+          return { status: 'success', value: true };
+        },
+      },
+    });
+    TestBed.overrideProvider(JarService, {
+      useValue: {
+        loadPlan: async (uid: string) => {
+          calls.push('plan ' + uid);
+          return { drafts: [] };
+        },
+      },
+    });
+    const fixture = TestBed.createComponent(DashboardPage);
+
+    await fixture.componentInstance.ionViewWillEnter();
+
+    expect(calls).toEqual(['month u1', 'plan u1']);
   });
 });

@@ -10,7 +10,7 @@
     @if (!network.online()) {
       <app-notice-box [heading]="messages.networkRequired" />
     } @else if (notice()) {
-      <app-notice-box [heading]="notice()" />
+      <app-notice-box data-testid="form-error" [heading]="notice()" />
     }
 
     @if (plan(); as current) {
@@ -29,11 +29,17 @@
             expand="block"
             fill="outline"
             [disabled]="current.drafts.length >= maxTotal"
+            data-testid="jar-add"
             (click)="add()"
           >
             Thêm hũ
           </ion-button>
-          <ion-button expand="block" [disabled]="!canSave() || !network.online()" (click)="save()">
+          <ion-button
+            expand="block"
+            [disabled]="!canSave() || !network.online()"
+            data-testid="jar-save"
+            (click)="save()"
+          >
             Lưu kế hoạch
           </ion-button>
         </div>
@@ -47,6 +53,7 @@
               expand="block"
               color="light"
               [disabled]="busy() || !network.online()"
+              [attr.data-testid]="'template-' + template.id"
               (click)="useTemplate(template)"
             >
               {{ template.name }}
@@ -62,7 +69,12 @@
           <h2>Hũ đã ẩn</h2>
           @for (jar of hiddenJars(); track jar.id) {
             <app-jar-card [jar]="jar" (menu)="edit(jar)" />
-            <ion-button fill="clear" (click)="restore(jar)">Bật lại</ion-button>
+            <ion-button
+              fill="clear"
+              [attr.data-testid]="'jar-restore-' + jar.id"
+              (click)="restore(jar)"
+              >Bật lại</ion-button
+            >
           }
         </section>
       }
@@ -79,6 +91,7 @@
         @if (editing(); as jar) {
           <ion-content class="jar-edit">
             <ion-input
+              [attr.data-testid]="'jar-name-' + (jar.isNew ? 'new' : jar.id)"
               label="Tên hũ"
               labelPlacement="stacked"
               fill="outline"
@@ -87,6 +100,7 @@
               (ionInput)="change({ name: $event.detail.value ?? '' })"
             />
             <ion-input
+              [attr.data-testid]="'jar-percent-' + (jar.isNew ? 'new' : jar.id)"
               label="Tỷ lệ (%)"
               labelPlacement="stacked"
               fill="outline"
@@ -126,7 +140,13 @@
               Xong
             </ion-button>
             @if (!jar.isNew && jar.isActive) {
-              <ion-button expand="block" color="danger" fill="outline" (click)="askRemove()">
+              <ion-button
+                expand="block"
+                color="danger"
+                fill="outline"
+                [attr.data-testid]="'jar-delete-' + jar.id"
+                (click)="askRemove()"
+              >
                 Xóa hũ
               </ion-button>
             }

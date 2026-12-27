@@ -108,7 +108,7 @@ export class JarsPage {
   readonly maxTotal = MAX_TOTAL_JARS;
 
   readonly plan = signal<JarPlan | null>(null);
-  readonly templates = signal<JarTemplate[]>([]);
+  readonly templates = signal<(JarTemplate & { id: string })[]>([]);
   readonly editing = signal<JarDraft | null>(null);
   readonly confirmingRemove = signal(false);
   readonly notice = signal('');

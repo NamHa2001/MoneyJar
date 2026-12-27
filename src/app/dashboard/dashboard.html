@@ -37,7 +37,12 @@
       @if (list.length) {
         <div class="jars">
           @for (jar of list; track jar.id) {
-            <ion-card button class="jar" routerLink="/jars">
+            <ion-card
+              button
+              class="jar"
+              routerLink="/jars"
+              [attr.data-testid]="'jar-card-' + jar.id"
+            >
               <div class="row">
                 <span class="tile" [style.color]="jar.color">
                   <ion-icon [name]="jar.icon" aria-hidden="true"></ion-icon>
