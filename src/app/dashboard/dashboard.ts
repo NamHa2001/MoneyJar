@@ -15,6 +15,7 @@ import { FIREBASE_AUTH } from '../core/firebase/firebase';
 import { registerJarIcons } from '../core/icons';
 import { jarStatus } from '../core/logic/jar-status';
 import { MESSAGES } from '../core/messages';
+import { MonthService } from '../core/month/month.service';
 import { NetworkStatus } from '../core/network/network-status';
 import { JarDraft } from '../jars/jar-plan';
 import { JarService } from '../jars/jar.service';
@@ -41,6 +42,7 @@ import { VndPipe } from '../shared/pipes/vnd.pipe';
 export class DashboardPage {
   private readonly auth = inject(FIREBASE_AUTH);
   private readonly service = inject(JarService);
+  private readonly month = inject(MonthService);
   private readonly network = inject(NetworkStatus);
   readonly router = inject(Router);
   private readonly authService = inject(AuthService);
@@ -92,8 +94,11 @@ export class DashboardPage {
       return;
     }
     try {
+      // Kết sổ trước khi đọc hũ để hiện đúng ngân sách tháng mới. Admin không vào được trang này.
+      const rollover = await this.month.ensureCurrentMonth(uid);
       const plan = await this.service.loadPlan(uid);
       this.jars.set(plan.drafts.filter((j) => j.isActive));
+      if (rollover.status === 'failed') this.notice.set(MESSAGES.loadFailed);
     } catch {
       this.notice.set(MESSAGES.loadFailed);
     }
