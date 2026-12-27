@@ -9,7 +9,7 @@ import {
   timeOutline,
   walletOutline,
 } from 'ionicons/icons';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { QueryDocumentSnapshot } from 'firebase/firestore';
 import {
   IonButton,
@@ -26,7 +26,7 @@ import { DeleteService, Shortfall } from '../core/delete/delete.service';
 import { runDelete } from '../core/delete/run-delete';
 import { MESSAGES } from '../core/messages';
 import { NetworkStatus } from '../core/network/network-status';
-import { MAX_AMOUNT, MIN_AMOUNT, NOTE_MAX_LENGTH, SOURCE_MAX_LENGTH } from '../core/models/limits';
+import { NOTE_MAX_LENGTH, SOURCE_MAX_LENGTH } from '../core/models/limits';
 import { Income } from '../core/models';
 import { vietnamDayKey } from '../core/time/date';
 import { ConfirmSheet } from '../shared/components/confirm-sheet/confirm-sheet';
@@ -35,7 +35,7 @@ import { DayMonthPipe } from '../shared/pipes/day-month.pipe';
 import { VndPipe } from '../shared/pipes/vnd.pipe';
 import { IncomeDraft, invalidField } from './income-draft';
 import { searchIncomes } from './income-search';
-import { AllocationRow, IncomeService } from './income.service';
+import { IncomeService } from './income.service';
 
 @Component({
   selector: 'app-income',
@@ -67,17 +67,6 @@ export class IncomePage {
       timeOutline,
       walletOutline,
     });
-    // Nhập số tiền hợp lệ thì hiện bảng phân bổ để người dùng xem trước khi lưu (SRS 7.2)
-    effect((onCleanup) => {
-      const amount = this.amount();
-      if (amount === null || amount < MIN_AMOUNT || amount > MAX_AMOUNT) {
-        this.table.set([]);
-        this.tableAmount = null;
-        return;
-      }
-      const timer = setTimeout(() => void this.preview(amount), 300);
-      onCleanup(() => clearTimeout(timer));
-    });
   }
 
   private readonly authService = inject(AuthService);
@@ -98,9 +87,6 @@ export class IncomePage {
   readonly error = signal('');
   readonly success = signal('');
   readonly newDate = signal('');
-  readonly table = signal<AllocationRow[]>([]);
-  // Số tiền ứng với bảng đang hiện
-  private tableAmount: number | null = null;
 
   readonly currentMonth = this.today.slice(0, 7);
   readonly month = signal(this.currentMonth);
@@ -192,20 +178,6 @@ export class IncomePage {
     void this.save();
   }
 
-  private async preview(amount: number): Promise<void> {
-    const uid = this.authService.currentUser?.uid;
-    if (!uid || !this.network.online()) return;
-    try {
-      const table = await this.incomeService.preview(uid, amount);
-      // Bỏ kết quả cũ nếu số tiền đã đổi trong lúc chờ
-      if (this.amount() !== amount) return;
-      this.table.set(table);
-      this.tableAmount = amount;
-    } catch {
-      // Lỗi đọc bảng thì để lúc bấm Lưu báo
-    }
-  }
-
   async save(): Promise<void> {
     this.success.set('');
     this.newDate.set('');
@@ -234,28 +206,17 @@ export class IncomePage {
     this.busy.set(true);
     try {
       const key = JSON.stringify(draft);
-      // Bảng chưa hiện hoặc không khớp số tiền thì hiện bảng trước, chưa ghi
-      if (this.tableAmount !== draft.amount || !this.table().length) {
-        // preview đọc máy chủ nên phải báo mất mạng trước
-        if (!this.network.online()) {
-          this.error.set(MESSAGES.networkRequired);
-          return;
-        }
-        this.table.set(await this.incomeService.preview(uid, draft.amount!));
-        this.tableAmount = draft.amount;
+      if (!this.network.online()) {
+        this.error.set(MESSAGES.networkRequired);
         return;
       }
       if (this.pending?.key !== key) {
         this.pending = { key, id: this.incomeService.newIncomeId(uid) };
       }
-      const result = await this.incomeService.save(uid, this.pending.id, draft, this.table());
+      // Không gửi bảng đã xác nhận: phân bổ tính trong transaction theo kế hoạch đang lưu
+      const result = await this.incomeService.save(uid, this.pending.id, draft);
 
-      if (result.status === 'success' && result.value) {
-        this.table.set(result.value);
-        this.error.set(MESSAGES.allocationChanged);
-      } else if (result.status === 'success') {
-        this.table.set([]);
-        this.tableAmount = null;
+      if (result.status === 'success') {
         this.pending = null;
         this.success.set(MESSAGES.writeSuccess);
         this.source.set('');

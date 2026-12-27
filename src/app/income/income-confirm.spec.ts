@@ -12,7 +12,6 @@ import { IncomePage } from './income';
 import { IncomeService } from './income.service';
 
 const rows = [{ jarId: 'food', name: 'Ăn uống', amount: 1000 }];
-const changed = [{ jarId: 'food', name: 'Ăn uống', amount: 700 }];
 
 describe('Xác nhận trước khi ghi', () => {
   let online: boolean;
@@ -53,49 +52,25 @@ describe('Xác nhận trước khi ghi', () => {
     });
   });
 
-  it('bảng chưa hiện thì bấm lưu chỉ hiện bảng phân bổ, chưa ghi', async () => {
-    const page = incomePage();
-
-    await page.save();
-
-    expect(page.table()).toEqual(rows);
-    expect(income.save).not.toHaveBeenCalled();
-  });
-
-  it('bảng đã hiện thì bấm lưu một lần là ghi với đúng bảng đó', async () => {
+  it('bấm lưu một lần là ghi, phân bổ tính trên máy chủ', async () => {
     income.save.mockResolvedValue({ status: 'success' });
     const page = incomePage();
-    await page.save();
-    income.save.mockClear();
 
     await page.save();
 
-    expect(income.save).toHaveBeenCalledWith('u1', 'i1', expect.anything(), rows);
+    expect(income.save).toHaveBeenCalledWith('u1', 'i1', expect.anything());
+    expect(income.preview).not.toHaveBeenCalled();
     expect(page.success()).toBe(MESSAGES.writeSuccess);
   });
 
-  it('bảng trên máy chủ đổi thì hiện bảng mới và yêu cầu xác nhận lại', async () => {
-    // Service trả bảng mới nghĩa là chưa ghi gì
-    income.save.mockResolvedValue({ status: 'success', value: changed });
-    const page = incomePage();
-
-    await page.save();
-    await page.save();
-
-    expect(income.save).toHaveBeenCalledWith('u1', 'i1', expect.anything(), rows);
-    expect(page.table()).toEqual(changed);
-    expect(page.error()).toBe(MESSAGES.allocationChanged);
-    expect(page.success()).toBe('');
-  });
-
-  it('mất mạng thì báo cần có mạng, không đọc bảng', async () => {
+  it('mất mạng thì báo cần có mạng, không ghi', async () => {
     online = false;
     const page = incomePage();
 
     await page.save();
 
     expect(page.error()).toBe(MESSAGES.networkRequired);
-    expect(income.preview).not.toHaveBeenCalled();
+    expect(income.save).not.toHaveBeenCalled();
   });
 
   it('ngày thuộc tháng cũ thì hỏi ngày mới, chưa gọi service', async () => {

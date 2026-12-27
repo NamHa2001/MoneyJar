@@ -60,18 +60,6 @@
             ></ion-input>
           </div>
 
-          @if (table().length) {
-            <div class="allocation">
-              <span class="mj-label">{{ messages.allocationHeading }}</span>
-              @for (item of table(); track item.jarId) {
-                <div class="row">
-                  <span>{{ item.name }}</span>
-                  <b [attr.data-testid]="'allocation-' + item.jarId">{{ item.amount | vnd }}</b>
-                </div>
-              }
-            </div>
-          }
-
           @if (error()) {
             <p
               role="alert"
