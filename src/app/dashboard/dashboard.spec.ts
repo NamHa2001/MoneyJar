@@ -56,4 +56,24 @@ describe('DashboardPage', () => {
 
     expect(calls).toEqual(['month u1', 'plan u1']);
   });
+
+  it('kết sổ lỗi thì hiện nút Thử lại, thử lại được thì ẩn', async () => {
+    let status = 'failed';
+    TestBed.overrideProvider(FIREBASE_AUTH, {
+      useValue: { authStateReady: async () => {}, currentUser: { uid: 'u1' } },
+    });
+    TestBed.overrideProvider(NetworkStatus, { useValue: { online: () => true } });
+    TestBed.overrideProvider(MonthService, {
+      useValue: { ensureCurrentMonth: async () => ({ status }) },
+    });
+    TestBed.overrideProvider(JarService, { useValue: { loadPlan: async () => ({ drafts: [] }) } });
+    const page = TestBed.createComponent(DashboardPage).componentInstance;
+
+    await page.ionViewWillEnter();
+    expect(page.canRetry()).toBe(true);
+
+    status = 'success';
+    await page.ionViewWillEnter();
+    expect(page.canRetry()).toBe(false);
+  });
 });

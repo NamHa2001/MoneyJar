@@ -54,6 +54,8 @@ export class DashboardPage {
 
   readonly jars = signal<JarDraft[] | null>(null);
   readonly notice = signal('');
+  // Kết sổ hoặc tải dữ liệu lỗi thì cho thử lại (SRS 7.4)
+  readonly canRetry = signal(false);
   readonly total = computed(() => (this.jars() ?? []).reduce((sum, j) => sum + j.balance, 0));
   readonly status = jarStatus;
   // Số hũ không còn ở mức Ổn định
@@ -90,6 +92,7 @@ export class DashboardPage {
   // Ionic giữ lại trang cũ nên tải lại mỗi lần vào trang, không dùng ngOnInit
   async ionViewWillEnter(): Promise<void> {
     this.notice.set('');
+    this.canRetry.set(false);
     await this.auth.authStateReady();
     const uid = this.auth.currentUser?.uid;
     if (!uid) return;
@@ -102,9 +105,14 @@ export class DashboardPage {
       const rollover = await this.month.ensureCurrentMonth(uid);
       const plan = await this.service.loadPlan(uid);
       this.jars.set(plan.drafts.filter((j) => j.isActive));
-      if (rollover.status === 'failed') this.notice.set(MESSAGES.loadFailed);
+      if (rollover.status !== 'success') this.showLoadError();
     } catch {
-      this.notice.set(MESSAGES.loadFailed);
+      this.showLoadError();
     }
+  }
+
+  private showLoadError(): void {
+    this.notice.set(MESSAGES.loadFailed);
+    this.canRetry.set(true);
   }
 }
