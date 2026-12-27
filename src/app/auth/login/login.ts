@@ -11,6 +11,7 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { headsetOutline, informationCircleOutline, wallet } from 'ionicons/icons';
+import { AdminSession, homeUrl } from '../../core/admin/admin-session';
 import { authErrorMessage } from '../../core/auth/auth-error';
 import { AuthService } from '../../core/auth/auth-service';
 import { isValidDisplayName } from '../../core/auth/display-name';
@@ -21,11 +22,11 @@ type Mode = 'login' | 'register' | 'forgot';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const HEADINGS: Record<Mode, { title: string; subtitle: string }> = {
-  login: { title: 'Chào mừng trở lại', subtitle: 'Đăng nhập để quản lý chi tiêu của bạn.' },
-  register: { title: 'Tạo tài khoản', subtitle: 'Bắt đầu hành trình tiết kiệm cùng MoneyJar.' },
+  login: { title: 'Đăng nhập', subtitle: 'Quản lý tiền sinh hoạt theo từng hũ' },
+  register: { title: 'Tạo tài khoản', subtitle: 'Bắt đầu hành trình tiết kiệm cùng MoneyJar' },
   forgot: {
     title: 'Quên mật khẩu?',
-    subtitle: 'Nhập email để nhận hướng dẫn đặt lại mật khẩu.',
+    subtitle: 'Nhập email để nhận hướng dẫn đặt lại mật khẩu',
   },
 };
 
@@ -54,6 +55,7 @@ const ART: Record<Mode, { title: string; image: string }> = {
 export class LoginPage {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly adminSession = inject(AdminSession);
 
   readonly messages = MESSAGES;
   readonly headings = HEADINGS;
@@ -149,7 +151,15 @@ export class LoginPage {
 
   private async goHome(): Promise<void> {
     this.retry.set(false);
-    await this.router.navigateByUrl('/home');
+    const user = this.authService.currentUser;
+    const kind = user ? await this.adminSession.kind(user) : 'user';
+    // SRS 8: Admin dùng mật khẩu hoặc Google chưa xác minh thì không mở trang nào
+    if (kind === 'blocked') {
+      await this.authService.logout();
+      this.error.set(MESSAGES.adminGoogleRequired);
+      return;
+    }
+    await this.router.navigateByUrl(homeUrl(kind));
   }
 
   private validate(): string {

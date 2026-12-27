@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { adminGuard } from './core/admin/admin-guard';
 import { authGuard } from './core/auth/auth-guard';
 
 export const routes: Routes = [
@@ -48,15 +49,23 @@ export const routes: Routes = [
       },
     ],
   },
+  // Hai trang quản trị dùng chung khung, menu chỉ có trang quản trị
   {
-    path: 'admin/users',
-    canActivate: [authGuard],
-    loadComponent: () => import('./admin/users/users').then((m) => m.UsersPage),
-  },
-  {
-    path: 'admin/templates',
-    canActivate: [authGuard],
-    loadComponent: () => import('./admin/templates/templates').then((m) => m.TemplatesPage),
+    path: 'admin',
+    loadComponent: () => import('./shell/shell').then((m) => m.ShellPage),
+    data: { admin: true },
+    children: [
+      {
+        path: 'users',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./admin/users/users').then((m) => m.UsersPage),
+      },
+      {
+        path: 'templates',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./admin/templates/templates').then((m) => m.TemplatesPage),
+      },
+    ],
   },
   {
     path: '**',

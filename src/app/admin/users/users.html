@@ -1,7 +1,96 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>Quản lý người dùng</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content class="mj-content">
+  <div class="mj-page">
+    <header class="mj-head">
+      <div>
+        <h1>Quản lý người dùng</h1>
+        <p>Xem, tìm và phân quyền các tài khoản</p>
+      </div>
+      <ion-button fill="outline" [disabled]="busy()" (click)="exportCsv()">Xuất CSV</ion-button>
+    </header>
 
-<ion-content></ion-content>
+    @if (error()) {
+      <app-notice-box [heading]="error()" />
+    }
+
+    <section class="mj-card">
+      @if (total() !== null) {
+        <p class="total">{{ messages.totalUsers(total()!) }}</p>
+      }
+      <div class="mj-filters">
+        <ion-input
+          fill="outline"
+          labelPlacement="stacked"
+          label="Tháng đăng ký"
+          type="month"
+          [max]="currentMonth"
+          [value]="month()"
+          (ionChange)="setMonth(text($event))"
+        ></ion-input>
+        <ion-input
+          fill="outline"
+          labelPlacement="stacked"
+          label="Tìm theo họ tên hoặc email"
+          [debounce]="400"
+          [value]="keyword()"
+          (ionInput)="setKeyword(text($event))"
+        ></ion-input>
+      </div>
+    </section>
+
+    <section class="mj-card">
+      @for (row of rows(); track row.uid) {
+        <div class="row">
+          <div class="who">
+            <strong>{{ row.displayName }}</strong>
+            <span>{{ row.email }}</span>
+          </div>
+          <span class="date">{{ date(row) }}</span>
+          <span class="role" [class.admin]="row.role === 'admin'">
+            {{ row.role === 'admin' ? 'Admin' : 'Người dùng' }}
+          </span>
+          @if (row.uid !== myUid) {
+            <ion-button
+              fill="clear"
+              [color]="row.role === 'admin' ? 'danger' : undefined"
+              [disabled]="busy()"
+              (click)="changing.set(row)"
+            >
+              {{ row.role === 'admin' ? 'Thu hồi quyền' : 'Cấp quyền Admin' }}
+            </ion-button>
+          } @else {
+            <span class="me">Bạn</span>
+          }
+        </div>
+      } @empty {
+        @if (!loading()) {
+          <p class="empty">Không có người dùng</p>
+        }
+      }
+
+      @if (loading()) {
+        <ion-spinner aria-label="Đang tải"></ion-spinner>
+      } @else if (hasMore()) {
+        <ion-button class="more" expand="block" fill="outline" (click)="load()"
+          >Tải thêm</ion-button
+        >
+      }
+    </section>
+
+    <app-confirm-sheet
+      [heading]="
+        changing()?.role === 'admin' ? messages.revokeAdminHeading : messages.grantAdminHeading
+      "
+      [message]="
+        changing()?.role === 'admin'
+          ? messages.revokeAdminConfirm(changing()?.email ?? '')
+          : messages.grantAdminConfirm(changing()?.email ?? '')
+      "
+      confirmText="Đồng ý"
+      cancelText="Hủy"
+      [confirmColor]="changing()?.role === 'admin' ? 'danger' : 'primary'"
+      [isOpen]="!!changing()"
+      (confirmed)="changeRole()"
+      (cancelled)="changing.set(null)"
+    />
+  </div>
+</ion-content>

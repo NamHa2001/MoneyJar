@@ -85,4 +85,17 @@ export const MESSAGES = {
   // Lịch sử và thống kê (SRS 7.7)
   loadMoreToSearch: 'Tải thêm để tìm tiếp',
   hiddenJarLabel: 'đã ẩn',
+
+  // Quản trị (SRS 8, 9)
+  adminGoogleRequired: 'Tài khoản quản trị cần đăng nhập bằng Google với email đã xác minh',
+  totalUsers: (count: number) => `Tổng số tài khoản: ${count}`,
+  grantAdminHeading: 'Cấp quyền Admin',
+  revokeAdminHeading: 'Thu hồi quyền Admin',
+  grantAdminConfirm: (email: string) => `Cấp quyền Admin cho ${email}?`,
+  revokeAdminConfirm: (email: string) => `Thu hồi quyền Admin của ${email}?`,
+  deleteTemplateHeading: 'Xóa bộ hũ mẫu',
+  deleteTemplateConfirm: 'Bộ hũ mẫu sẽ bị xóa. Các hũ người dùng đã sao chép giữ nguyên',
+  templateNameRequired: 'Hãy nhập tên bộ hũ mẫu',
+  templateJarsInvalid:
+    'Mỗi bộ mẫu có từ 1 đến 20 hũ, tên hũ 1–30 ký tự, tỷ lệ là số nguyên và tổng bằng 100%',
 } as const;
