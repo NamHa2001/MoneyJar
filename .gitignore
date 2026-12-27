@@ -46,3 +46,6 @@ Thumbs.db
 firebase-debug.log
 firestore-debug.log
 ui-debug.log
+
+# Bộ nhớ đệm của Firebase CLI
+.firebase/
