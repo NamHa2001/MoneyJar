@@ -73,12 +73,13 @@ export class IncomeService {
         orderBy('createdAt', 'desc'),
         orderBy(documentId(), 'desc'),
         ...(after ? [startAfter(after)] : []),
-        limit(PAGE_SIZE),
+        // Lấy dư một bản để biết còn trang sau hay không
+        limit(PAGE_SIZE + 1),
       ),
     );
     return {
-      items: snapshot.docs.map((item) => ({ id: item.id, ...item.data() })),
-      cursor: snapshot.docs.length === PAGE_SIZE ? snapshot.docs[PAGE_SIZE - 1] : null,
+      items: snapshot.docs.slice(0, PAGE_SIZE).map((item) => ({ id: item.id, ...item.data() })),
+      cursor: snapshot.docs.length > PAGE_SIZE ? snapshot.docs[PAGE_SIZE - 1] : null,
     };
   }
 
