@@ -1,8 +1,10 @@
 // Chỉ lưu tài nguyên giao diện (NFR-03). Dữ liệu Firestore và Auth ở máy chủ khác, không đụng tới.
-const CACHE = 'moneyjar-ui-v1';
+const CACHE = 'moneyjar-ui-v2';
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.add('/index.html')));
+  event.waitUntil(
+    caches.open(CACHE).then((cache) => cache.addAll(['/index.html', '/images/offline-piggy.webp'])),
+  );
   self.skipWaiting();
 });
 
