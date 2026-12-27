@@ -1,0 +1,155 @@
+// Bố cục chung cho các trang sau đăng nhập (trừ Trang chủ)
+ion-content.mj-content {
+  --background: #f8f6fd;
+  --color: #1e1b3a;
+}
+
+.mj-page {
+  max-width: 1760px;
+  padding: 24px 28px 40px;
+
+  ion-button {
+    --border-radius: 12px;
+    --box-shadow: none;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  ion-input[fill='outline'],
+  ion-select[fill='outline'] {
+    --border-radius: 12px;
+    --border-color: #dcd7ec;
+    --highlight-color-focused: #6a3fd0;
+    --background: #fff;
+  }
+
+  ion-list {
+    padding: 0;
+    background: transparent;
+  }
+
+  ion-item {
+    --background: transparent;
+    --padding-start: 0;
+    --inner-padding-end: 0;
+    --border-color: #eeeaf6;
+  }
+
+  h2 {
+    margin: 0 0 14px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  p[role='alert'] {
+    color: #b3261e;
+  }
+
+  p[role='status'] {
+    color: #1e8a44;
+    font-weight: 600;
+  }
+}
+
+.mj-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+
+  h1 {
+    margin: 0 0 4px;
+    font-size: 28px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: #5e5a72;
+    font-size: 15px;
+  }
+}
+
+.mj-card {
+  margin-bottom: 20px;
+  padding: 20px;
+  border: 1px solid #e8e4f3;
+  border-radius: 18px;
+  background: #fff;
+}
+
+// Form bên trái, lịch sử bên phải
+.mj-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+
+  > .mj-card {
+    margin-bottom: 0;
+  }
+}
+
+// Hai biểu đồ chia đôi
+.mj-charts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 20px;
+}
+
+.mj-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0 12px;
+}
+
+.mj-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+.mj-narrow {
+  max-width: 560px;
+}
+
+@media (max-width: 991px) {
+  .mj-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .mj-page {
+    padding: 16px 16px 24px;
+  }
+
+  .mj-head {
+    margin-bottom: 16px;
+
+    h1 {
+      font-size: 24px;
+    }
+
+    p {
+      font-size: 14px;
+    }
+  }
+
+  .mj-card {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .mj-actions {
+    grid-template-columns: 1fr;
+  }
+}

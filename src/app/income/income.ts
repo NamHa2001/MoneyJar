@@ -1,16 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { QueryDocumentSnapshot } from 'firebase/firestore';
-import {
-  IonButton,
-  IonContent,
-  IonHeader,
-  IonInput,
-  IonItem,
-  IonLabel,
-  IonList,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/angular';
+import { IonButton, IonContent, IonInput, IonItem, IonLabel, IonList } from '@ionic/angular';
 import { AuthService } from '../core/auth/auth-service';
 import { DeleteService, Shortfall } from '../core/delete/delete.service';
 import { runDelete } from '../core/delete/run-delete';
@@ -33,13 +23,10 @@ import { AllocationRow, IncomeService } from './income.service';
     ConfirmSheet,
     IonButton,
     IonContent,
-    IonHeader,
     IonInput,
     IonItem,
     IonLabel,
     IonList,
-    IonTitle,
-    IonToolbar,
     MoneyInput,
     DayMonthPipe,
     VndPipe,

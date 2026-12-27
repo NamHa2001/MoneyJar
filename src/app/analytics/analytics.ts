@@ -1,15 +1,5 @@
 import { Component, ElementRef, OnDestroy, effect, inject, signal, viewChild } from '@angular/core';
-import {
-  IonContent,
-  IonHeader,
-  IonItem,
-  IonLabel,
-  IonList,
-  IonSelect,
-  IonSelectOption,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/angular';
+import { IonContent, IonItem, IonLabel, IonList, IonSelect, IonSelectOption } from '@ionic/angular';
 import { BarController, BarElement, CategoryScale, Chart, LinearScale, Tooltip } from 'chart.js';
 import { FIREBASE_AUTH } from '../core/firebase/firebase';
 import { Forecast } from '../core/logic/forecast';
@@ -28,14 +18,11 @@ Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
   imports: [
     DayMonthPipe,
     IonContent,
-    IonHeader,
     IonItem,
     IonLabel,
     IonList,
     IonSelect,
     IonSelectOption,
-    IonTitle,
-    IonToolbar,
     NoticeBox,
     VndPipe,
   ],

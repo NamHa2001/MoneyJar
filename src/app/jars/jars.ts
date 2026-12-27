@@ -1,15 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import {
-  IonButton,
-  IonContent,
-  IonHeader,
-  IonIcon,
-  IonInput,
-  IonModal,
-  IonSpinner,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/angular';
+import { Router } from '@angular/router';
+import { IonButton, IonContent, IonIcon, IonInput, IonModal, IonSpinner } from '@ionic/angular';
 import { FIREBASE_AUTH } from '../core/firebase/firebase';
 import { registerJarIcons } from '../core/icons';
 import { MESSAGES } from '../core/messages';
@@ -40,13 +31,10 @@ const COLORS = ['#F97316', '#2563EB', '#0D9488', '#7C3AED', '#DB2777', '#64748B'
     ConfirmSheet,
     IonButton,
     IonContent,
-    IonHeader,
     IonIcon,
     IonInput,
     IonModal,
     IonSpinner,
-    IonTitle,
-    IonToolbar,
     JarCard,
     NoticeBox,
   ],
@@ -76,6 +64,7 @@ export class JarsPage {
   private readonly auth = inject(FIREBASE_AUTH);
   private readonly service = inject(JarService);
   readonly network = inject(NetworkStatus);
+  readonly router = inject(Router);
 
   readonly messages = MESSAGES;
   readonly colors = COLORS;
